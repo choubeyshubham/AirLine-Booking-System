@@ -7,6 +7,7 @@ import in.choubeyshubham.ancillaryservice.model.Meal;
 import in.choubeyshubham.ancillaryservice.repository.FlightMealRepository;
 import in.choubeyshubham.ancillaryservice.repository.MealRepository;
 import in.choubeyshubham.ancillaryservice.services.FlightMealService;
+import in.choubeyshubham.payload.request.FlightMealRequest;
 import in.choubeyshubham.payload.response.FlightMealResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;

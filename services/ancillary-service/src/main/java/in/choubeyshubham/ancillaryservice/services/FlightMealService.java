@@ -1,6 +1,7 @@
 package in.choubeyshubham.ancillaryservice.services;
 
 
+import in.choubeyshubham.payload.request.FlightMealRequest;
 import in.choubeyshubham.payload.response.FlightMealResponse;
 
 import java.util.List;
