@@ -3,6 +3,7 @@ package in.choubeyshubham.ancillaryservice.controller;
 
 import in.choubeyshubham.ancillaryservice.services.FlightCabinAncillaryService;
 import in.choubeyshubham.enums.AncillaryType;
+import in.choubeyshubham.payload.request.FlightCabinAncillaryRequest;
 import in.choubeyshubham.payload.response.FlightCabinAncillaryResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
