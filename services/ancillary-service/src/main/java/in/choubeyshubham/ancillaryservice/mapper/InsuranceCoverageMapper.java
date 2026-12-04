@@ -3,6 +3,7 @@ package in.choubeyshubham.ancillaryservice.mapper;
 
 import in.choubeyshubham.ancillaryservice.model.Ancillary;
 import in.choubeyshubham.ancillaryservice.model.InsuranceCoverage;
+import in.choubeyshubham.payload.request.InsuranceCoverageRequest;
 import in.choubeyshubham.payload.response.InsuranceCoverageResponse;
 
 public class InsuranceCoverageMapper {

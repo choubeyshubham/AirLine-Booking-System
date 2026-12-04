@@ -1,6 +1,9 @@
 package in.choubeyshubham.ancillaryservice.services;
 
+import in.choubeyshubham.payload.request.InsuranceCoverageRequest;
 import in.choubeyshubham.payload.response.InsuranceCoverageResponse;
+
+import java.util.List;
 
 public interface InsuranceCoverageService {
 
