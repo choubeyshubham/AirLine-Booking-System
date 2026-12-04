@@ -2,6 +2,7 @@ package in.choubeyshubham.ancillaryservice.services;
 
 
 import in.choubeyshubham.enums.AncillaryType;
+import in.choubeyshubham.payload.request.FlightCabinAncillaryRequest;
 import in.choubeyshubham.payload.response.FlightCabinAncillaryResponse;
 
 import java.util.List;

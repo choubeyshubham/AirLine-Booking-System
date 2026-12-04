@@ -47,7 +47,7 @@ public class AncillaryController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        ancillaryService.delete(id);
+        ancillaryService.delete(id);a
         return ResponseEntity.noContent().build();
     }
 }

@@ -1,4 +1,7 @@
 package in.choubeyshubham.ancillaryservice.services;
+
+import in.choubeyshubham.payload.response.InsuranceCoverageResponse;
+
 public interface InsuranceCoverageService {
 
     InsuranceCoverageResponse createCoverage(InsuranceCoverageRequest request) throws Exception;

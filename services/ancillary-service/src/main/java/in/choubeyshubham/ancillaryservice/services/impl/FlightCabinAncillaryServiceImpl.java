@@ -10,6 +10,7 @@ import in.choubeyshubham.ancillaryservice.repository.FlightCabinAncillaryReposit
 import in.choubeyshubham.ancillaryservice.repository.InsuranceCoverageRepository;
 import in.choubeyshubham.ancillaryservice.services.FlightCabinAncillaryService;
 import in.choubeyshubham.enums.AncillaryType;
+import in.choubeyshubham.payload.request.FlightCabinAncillaryRequest;
 import in.choubeyshubham.payload.response.FlightCabinAncillaryResponse;
 import in.choubeyshubham.payload.response.InsuranceCoverageResponse;
 import lombok.RequiredArgsConstructor;
