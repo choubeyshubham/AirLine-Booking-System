@@ -1,6 +1,6 @@
 package in.choubeyshubham.userservice.mapper;
 
-import in.choubeyshubham.payload.dto.UserDTO;
+import in.choubeyshubham.dto.UserDTO;
 import in.choubeyshubham.userservice.model.User;
 
 import java.util.List;

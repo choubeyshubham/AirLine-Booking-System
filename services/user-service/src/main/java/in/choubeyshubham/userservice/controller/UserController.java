@@ -2,7 +2,7 @@ package in.choubeyshubham.userservice.controller;
 
 
 import in.choubeyshubham.exception.UserException;
-import in.choubeyshubham.payload.dto.UserDTO;
+import in.choubeyshubham.dto.UserDTO;
 import in.choubeyshubham.userservice.mapper.UserMapper;
 import in.choubeyshubham.userservice.model.User;
 import in.choubeyshubham.userservice.service.UserService;

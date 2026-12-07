@@ -2,6 +2,7 @@ package in.choubeyshubham.booking_service.mapper;
 
 import in.choubeyshubham.booking_service.model.Booking;
 import in.choubeyshubham.booking_service.model.Passenger;
+import in.choubeyshubham.payload.response.PaymentDTO;
 import in.choubeyshubham.payload.request.BookingRequest;
 import in.choubeyshubham.payload.response.*;
 

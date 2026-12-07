@@ -3,7 +3,7 @@ package in.choubeyshubham.payload.response;
 
 import in.choubeyshubham.embeddable.Support;
 import in.choubeyshubham.enums.AirlineStatus;
-import in.choubeyshubham.payload.dto.UserDTO;
+import in.choubeyshubham.dto.UserDTO;
 import lombok.*;
 
 import java.time.Instant;

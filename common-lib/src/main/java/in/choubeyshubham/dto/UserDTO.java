@@ -1,4 +1,4 @@
-package in.choubeyshubham.payload.dto;
+package in.choubeyshubham.dto;
 
 
 import in.choubeyshubham.enums.UserRole;

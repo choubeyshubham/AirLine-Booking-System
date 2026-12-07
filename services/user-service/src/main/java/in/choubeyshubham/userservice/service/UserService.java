@@ -1,7 +1,7 @@
 package in.choubeyshubham.userservice.service;
 
 import in.choubeyshubham.exception.UserException;
-import in.choubeyshubham.payload.dto.UserDTO;
+import in.choubeyshubham.dto.UserDTO;
 import in.choubeyshubham.userservice.model.User;
 
 import java.util.List;

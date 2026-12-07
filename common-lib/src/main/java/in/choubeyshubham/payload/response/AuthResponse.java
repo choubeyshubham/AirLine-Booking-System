@@ -1,7 +1,7 @@
 package in.choubeyshubham.payload.response;
 
 
-import in.choubeyshubham.payload.dto.UserDTO;
+import in.choubeyshubham.dto.UserDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;

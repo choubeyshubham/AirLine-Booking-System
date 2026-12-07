@@ -2,7 +2,7 @@ package in.choubeyshubham.userservice.service.Impl;
 
 import in.choubeyshubham.enums.UserRole;
 import in.choubeyshubham.exception.UserException;
-import in.choubeyshubham.payload.dto.UserDTO;
+import in.choubeyshubham.dto.UserDTO;
 import in.choubeyshubham.payload.response.AuthResponse;
 import in.choubeyshubham.userservice.config.JwtProvider;
 import in.choubeyshubham.userservice.mapper.UserMapper;
