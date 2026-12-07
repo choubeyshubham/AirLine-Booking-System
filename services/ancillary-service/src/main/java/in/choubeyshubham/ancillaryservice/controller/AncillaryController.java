@@ -2,6 +2,7 @@ package in.choubeyshubham.ancillaryservice.controller;
 
 
 import in.choubeyshubham.ancillaryservice.services.AncillaryService;
+import in.choubeyshubham.exception.ResourceNotFoundException;
 import in.choubeyshubham.payload.request.AncillaryRequest;
 import in.choubeyshubham.payload.response.AncillaryResponse;
 import jakarta.validation.Valid;
@@ -47,7 +48,7 @@ public class AncillaryController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        ancillaryService.delete(id);a
+        ancillaryService.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

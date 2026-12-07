@@ -3,6 +3,7 @@ package in.choubeyshubham.booking_service.service;
 import in.choubeyshubham.enums.BookingStatus;
 import in.choubeyshubham.payload.request.BookingRequest;
 import in.choubeyshubham.payload.response.BookingResponse;
+import in.choubeyshubham.payload.response.PaymentInitiateResponse;
 
 import java.util.List;
 
