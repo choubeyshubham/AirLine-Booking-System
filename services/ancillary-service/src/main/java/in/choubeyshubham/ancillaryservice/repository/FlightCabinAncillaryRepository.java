@@ -8,13 +8,11 @@ import java.util.List;
 
 public interface FlightCabinAncillaryRepository extends JpaRepository<FlightCabinAncillary, Long> {
 
-    List<FlightCabinAncillary> findByFlightIdAndCabinClassId(Long flightId,
-                                                             Long cabinClassId);
-    FlightCabinAncillary findByFlightIdAndCabinClassIdAndAncillary_Type(
-            Long flightId, Long cabinClassId, AncillaryType ancillaryType
-    );
+    List<FlightCabinAncillary> findByFlightIdAndCabinClassId(Long flightId, Long cabinClassId);
 
-    List<FlightCabinAncillary> findAllByFlightIdAndCabinClassIdAndAncillary_Type(
-            Long flightId, Long cabinClassId, AncillaryType ancillaryType
-    );
+    FlightCabinAncillary findByFlightIdAndCabinClassIdAndAncillary_Type(Long flightId, Long cabinClassId, AncillaryType ancillaryType);
+
+    List<FlightCabinAncillary> findAllByFlightIdAndCabinClassIdAndAncillary_Type(Long flightId, Long cabinClassId, AncillaryType ancillaryType);
+
+
 }

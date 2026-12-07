@@ -12,7 +12,7 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class k 4FlightMealRequest {/.
+public class FlightMealRequest {
 
     @NotNull(message = "Flight ID is required")
     private Long flightId;

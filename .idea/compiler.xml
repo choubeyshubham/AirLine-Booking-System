@@ -11,6 +11,7 @@
         <module name="flight-ops-service" />
         <module name="airline-core-service" />
         <module name="location-service" />
+        <module name="booking-service" />
         <module name="common-lib" />
         <module name="user-service" />
         <module name="seat-service" />
@@ -25,6 +26,7 @@
       <module name="Airline-Booking-System" options="-parameters" />
       <module name="airline-core-service" options="-parameters" />
       <module name="ancillary-service" options="-parameters" />
+      <module name="booking-service" options="-parameters" />
       <module name="cloud" options="-parameters" />
       <module name="common-lib" options="-parameters" />
       <module name="core" options="-parameters" />

@@ -29,10 +29,10 @@ public class FlightCabinAncillaryServiceImpl implements FlightCabinAncillaryServ
 
     @Override
     public FlightCabinAncillaryResponse create(FlightCabinAncillaryRequest request) throws Exception {
-        Ancillary ancillary=ancillaryRepository.findById(request.getAncillaryId())
-                .orElseThrow(()->new Exception("ancillary not found"));
+        Ancillary ancillary = ancillaryRepository.findById(request.getAncillaryId())
+                .orElseThrow(() -> new Exception("ancillary not found"));
 
-        FlightCabinAncillary fCabinAncillary=FlightCabinAncillary.builder()
+        FlightCabinAncillary fCabinAncillary = FlightCabinAncillary.builder()
                 .flightId(request.getFlightId())
                 .cabinClassId(request.getCabinClassId())
                 .ancillary(ancillary)
@@ -42,22 +42,22 @@ public class FlightCabinAncillaryServiceImpl implements FlightCabinAncillaryServ
                 .includedInFare(request.getIncludedInFare())
                 .build();
 
-        FlightCabinAncillary saved=flightCabinAncillaryRepository.save(fCabinAncillary);
+        FlightCabinAncillary saved = flightCabinAncillaryRepository.save(fCabinAncillary);
 
         return convertToResponse(saved);
     }
 
     @Override
     public FlightCabinAncillaryResponse getById(Long id) throws Exception {
-        FlightCabinAncillary flightCabinAncillary=flightCabinAncillaryRepository.findById(id)
-                .orElseThrow(()->new Exception("flight cabin ancillary not found"));
+        FlightCabinAncillary flightCabinAncillary = flightCabinAncillaryRepository.findById(id)
+                .orElseThrow(() -> new Exception("flight cabin ancillary not found"));
         return convertToResponse(flightCabinAncillary);
     }
 
     @Override
     public List<FlightCabinAncillaryResponse> getByFlightAndCabinClass(Long flightId, Long cabinClassId) {
         return flightCabinAncillaryRepository.findByFlightIdAndCabinClassId(
-                flightId,cabinClassId
+                flightId, cabinClassId
         ).stream().map(this::convertToResponse).collect(Collectors.toList());
     }
 
@@ -72,9 +72,9 @@ public class FlightCabinAncillaryServiceImpl implements FlightCabinAncillaryServ
     public FlightCabinAncillaryResponse getByFlightIdAndCabinClassIdAndType(
             Long flightId, Long cabinClassId,
             AncillaryType type) {
-        FlightCabinAncillary flightCabinAncillary=
+        FlightCabinAncillary flightCabinAncillary =
                 flightCabinAncillaryRepository.findByFlightIdAndCabinClassIdAndAncillary_Type(
-                        flightId,cabinClassId,type
+                        flightId, cabinClassId, type
                 );
         return convertToResponse(flightCabinAncillary);
     }
@@ -82,7 +82,7 @@ public class FlightCabinAncillaryServiceImpl implements FlightCabinAncillaryServ
     @Override
     public List<FlightCabinAncillaryResponse> getAllByFlightIdAndCabinClassIdAndType(Long flightId, Long cabinClassId, AncillaryType type) {
         return flightCabinAncillaryRepository.findAllByFlightIdAndCabinClassIdAndAncillary_Type(
-                flightId,cabinClassId,type
+                flightId, cabinClassId, type
         ).stream().map(
                 this::convertToResponse
         ).collect(Collectors.toList());
@@ -90,44 +90,44 @@ public class FlightCabinAncillaryServiceImpl implements FlightCabinAncillaryServ
 
     @Override
     public FlightCabinAncillaryResponse update(Long id, FlightCabinAncillaryRequest request) throws Exception {
-        FlightCabinAncillary flightCabinAncillary=flightCabinAncillaryRepository.findById(
+        FlightCabinAncillary flightCabinAncillary = flightCabinAncillaryRepository.findById(
                 id
-        ).orElseThrow(()->new Exception("Flight cabin ancillary not found"));
+        ).orElseThrow(() -> new Exception("Flight cabin ancillary not found"));
 
         flightCabinAncillary.setAvailable(request.getAvailable());
         flightCabinAncillary.setMaxQuantity(request.getMaxQuantity());
         flightCabinAncillary.setPrice(request.getPrice());
         flightCabinAncillary.setIncludedInFare(request.getIncludedInFare());
 
-        FlightCabinAncillary saved=flightCabinAncillaryRepository.save(flightCabinAncillary);
+        FlightCabinAncillary saved = flightCabinAncillaryRepository.save(flightCabinAncillary);
         return convertToResponse(saved);
     }
 
     @Override
     public void delete(Long id) throws Exception {
-        FlightCabinAncillary flightCabinAncillary=flightCabinAncillaryRepository.findById(
+        FlightCabinAncillary flightCabinAncillary = flightCabinAncillaryRepository.findById(
                 id
-        ).orElseThrow(()->new Exception("Flight cabin ancillary not found"));
+        ).orElseThrow(() -> new Exception("Flight cabin ancillary not found"));
         flightCabinAncillaryRepository.delete(flightCabinAncillary);
     }
 
     @Override
     public Double calculateAncillaryPrice(List<Long> ancillaryIds) {
-        List<FlightCabinAncillary> ancillaries=flightCabinAncillaryRepository.findAllById(ancillaryIds);
-        double totalPrice=0;
-        for(FlightCabinAncillary ancillary:ancillaries){
-            totalPrice+=ancillary.getPrice();
+        List<FlightCabinAncillary> ancillaries = flightCabinAncillaryRepository.findAllById(ancillaryIds);
+        double totalPrice = 0;
+        for (FlightCabinAncillary ancillary : ancillaries) {
+            totalPrice += ancillary.getPrice();
         }
         return totalPrice;
     }
 
     private FlightCabinAncillaryResponse convertToResponse(FlightCabinAncillary ancillary) {
-        List<InsuranceCoverage> coverages=insuranceCoverageRepository
+        List<InsuranceCoverage> coverages = insuranceCoverageRepository
                 .findByAncillaryId(ancillary.getId());
         List<InsuranceCoverageResponse> coverageResponses = coverages.stream().map(
                 InsuranceCoverageMapper::toResponse
         ).toList();
 
-        return FlightCabinAncillaryMapper.toResponse(ancillary,coverageResponses);
+        return FlightCabinAncillaryMapper.toResponse(ancillary, coverageResponses);
     }
 }
