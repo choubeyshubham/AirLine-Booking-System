@@ -1,5 +1,6 @@
 package in.choubeyshubham.booking_service.service.impl;
 
+import in.choubeyshubham.booking_service.mapper.BookingMapper;
 import in.choubeyshubham.booking_service.model.Booking;
 import in.choubeyshubham.booking_service.model.Passenger;
 import in.choubeyshubham.booking_service.repository.BookingRepository;
@@ -16,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
