@@ -1,4 +1,4 @@
-package in.choubeyshubham.booking_service.service.impl;
+package in.choubeyshubham.booking_service.service;
 
 
 import in.choubeyshubham.booking_service.model.Passenger;

@@ -3,6 +3,7 @@ package in.choubeyshubham.booking_service.service.impl;
 import in.choubeyshubham.booking_service.mapper.PassengerMapper;
 import in.choubeyshubham.booking_service.model.Passenger;
 import in.choubeyshubham.booking_service.repository.PassengerRepository;
+import in.choubeyshubham.booking_service.service.PassengerService;
 import in.choubeyshubham.exception.ResourceNotFoundException;
 import in.choubeyshubham.payload.request.PassengerRequest;
 import in.choubeyshubham.payload.response.PassengerResponse;
