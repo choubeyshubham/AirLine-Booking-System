@@ -1,19 +1,23 @@
 package in.choubeyshubham.ancillaryservice.services.impl;
 
+
 import in.choubeyshubham.ancillaryservice.mapper.MealMapper;
 import in.choubeyshubham.ancillaryservice.model.Meal;
 import in.choubeyshubham.ancillaryservice.repository.MealRepository;
 import in.choubeyshubham.ancillaryservice.services.MealService;
 import in.choubeyshubham.payload.request.MealRequest;
+import in.choubeyshubham.payload.response.AirlineResponse;
 import in.choubeyshubham.payload.response.MealResponse;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+
 
 @Service
 @RequiredArgsConstructor
@@ -168,10 +172,3 @@ public class MealServiceImpl implements MealService {
     @Transactional
     public MealResponse updateAvailability(Long id, Boolean available) throws ResourceNotFoundException {
         Meal meal = mealRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Meal not found with id: " + id));
-        meal.setAvailable(available);
-        Meal updatedMeal = mealRepository.save(meal);
-        log.info("Meal availability updated successfully for id: {}", updatedMeal.getId());
-        return MealMapper.toResponse(updatedMeal);
-    }
-}
