@@ -19,10 +19,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, Booking
 
     List<Booking> findByUserId(Long userId);
 
-
-
     long countByFlightInstanceId(Long flightInstanceId);
-
 
     @Query("SELECT b FROM Booking b " +
             "LEFT JOIN FETCH b.passengers " +
@@ -30,7 +27,6 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, Booking
             "LEFT JOIN FETCH b.tickets " +
             "WHERE b.id = :id")
     Optional<Booking> findByIdWithDetails(@Param("id") Long id);
-
 
     @Query("SELECT DISTINCT b FROM Booking b " +
             "LEFT JOIN FETCH b.passengers p " +
