@@ -18,6 +18,15 @@
         <module name="ancillary-service" />
         <module name="pricing-service" />
       </profile>
+      <profile name="Annotation profile for Airline-Booking-System" enabled="true">
+        <sourceOutputDir name="target/generated-sources/annotations" />
+        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
+        <outputRelativeToContentRoot value="true" />
+        <processorPath useClasspath="false">
+          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
+        </processorPath>
+        <module name="payment-service" />
+      </profile>
     </annotationProcessing>
   </component>
   <component name="JavacSettings">
@@ -32,6 +41,7 @@
       <module name="core" options="-parameters" />
       <module name="flight-ops-service" options="-parameters" />
       <module name="location-service" options="-parameters" />
+      <module name="payment-service" options="-parameters" />
       <module name="pricing-service" options="-parameters" />
       <module name="seat-service" options="-parameters" />
       <module name="services" options="-parameters" />
