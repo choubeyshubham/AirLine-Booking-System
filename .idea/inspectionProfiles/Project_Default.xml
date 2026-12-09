@@ -7,16 +7,22 @@
         <list>
           <option value="location-service" />
           <option value="location-service" />
+          <option value="payment-service" />
+          <option value="payment-service" />
         </list>
       </option>
       <option name="ignoredPackages">
         <list>
           <option value="org.apache.tomcat.embed:tomcat-embed-core:11.0.15" />
           <option value="org.springframework:spring-web:7.0.3" />
+          <option value="ch.qos.logback:logback-classic:1.5.25" />
+          <option value="org.springframework.data:spring-data-commons:4.0.2" />
         </list>
       </option>
       <option name="ignoredReasons">
         <list>
+          <option value="Not exploitable" />
+          <option value="Not exploitable" />
           <option value="Not exploitable" />
           <option value="Not exploitable" />
         </list>
