@@ -6,9 +6,8 @@
         <groupId>in.choubeyshubham</groupId>
         <artifactId>services</artifactId>
         <version>0.0.1-SNAPSHOT</version>
-        <relativePath>../pom.xml</relativePath>
     </parent>
-<!--    <groupId>in.choubeyshubham</groupId>-->
+    <groupId>in.choubeyshubham.services</groupId>
     <artifactId>location-service</artifactId>
 
     <name>location-service</name>
@@ -20,7 +19,7 @@
         <dependency>
             <groupId>in.choubeyshubham</groupId>
             <artifactId>common-lib</artifactId>
-            <version>${project.version}</version>
+            <version>0.0.1-SNAPSHOT</version>
         </dependency>
 
         <dependency>
@@ -39,23 +38,14 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
-
-<!--        Internal Dependency-->
         <dependency>
-            <groupId>in.choubeyshubham</groupId>
-            <artifactId>common-lib</artifactId>
-            <version>${project.version}</version>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-config</artifactId>
         </dependency>
-
-
-<!--        <dependency>-->
-<!--            <groupId>org.springframework.cloud</groupId>-->
-<!--            <artifactId>spring-cloud-starter-config</artifactId>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>org.springframework.cloud</groupId>-->
-<!--            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>-->
-<!--        </dependency>-->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+        </dependency>
 
         <!-- Lombok -->
         <dependency>
@@ -81,14 +71,14 @@
             <scope>test</scope>
         </dependency>
         <!-- Redis cache -->
-<!--        <dependency>-->
-<!--            <groupId>org.springframework.boot</groupId>-->
-<!--            <artifactId>spring-boot-starter-data-redis</artifactId>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>org.springframework.boot</groupId>-->
-<!--            <artifactId>spring-boot-starter-cache</artifactId>-->
-<!--        </dependency>-->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-cache</artifactId>
+        </dependency>
     </dependencies>
 
 
@@ -102,11 +92,11 @@
                 <groupId>com.google.cloud.tools</groupId>
                 <artifactId>jib-maven-plugin</artifactId>
                 <version>3.5.1</version>
-<!--                <configuration>-->
-<!--                    <to>-->
-<!--                        <image>choubeyshubham/gds-location:1.0.0</image>-->
-<!--                    </to>-->
-<!--                </configuration>-->
+                <configuration>
+                    <to>
+                        <image>choubeyshubham/gds-location:1.0.0</image>
+                    </to>
+                </configuration>
             </plugin>
         </plugins>
     </build>

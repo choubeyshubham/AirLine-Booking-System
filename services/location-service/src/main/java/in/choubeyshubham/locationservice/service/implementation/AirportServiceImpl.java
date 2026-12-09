@@ -1,5 +1,8 @@
 package in.choubeyshubham.locationservice.service.implementation;
 
+
+import in.choubeyshubham.exception.AirportException;
+import in.choubeyshubham.exception.CityException;
 import in.choubeyshubham.locationservice.mapper.AirportMapper;
 import in.choubeyshubham.locationservice.model.Airport;
 import in.choubeyshubham.locationservice.model.City;
@@ -8,42 +11,92 @@ import in.choubeyshubham.locationservice.repository.CityRepository;
 import in.choubeyshubham.locationservice.service.AirportService;
 import in.choubeyshubham.payload.request.AirportRequest;
 import in.choubeyshubham.payload.response.AirportResponse;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AirportServiceImpl implements AirportService {
 
     private final AirportRepository airportRepository;
     private final CityRepository cityRepository;
 
     @Override
-    public AirportResponse createAirport(AirportRequest request) throws Exception {
+    @Transactional
+    public AirportResponse createAirport(AirportRequest request) throws AirportException, CityException {
         if (airportRepository.findByIataCode(request.getIataCode()).isPresent()) {
-            throw new Exception("Airport with Iata Code already Exist");
+            throw new AirportException("Airport with IATA code " + request.getIataCode() + " already exists.");
         }
-        City city = cityRepository.findById(request.getCityId()).orElseThrow(() -> new Exception("City Not Found"));
+
+        City city = cityRepository.findById(request.getCityId())
+                .orElseThrow(() -> new CityException("City not found with id: " + request.getCityId()));
+
         Airport airport = AirportMapper.toEntity(request);
         airport.setCity(city);
 
         Airport savedAirport = airportRepository.save(airport);
-
         return AirportMapper.toResponse(savedAirport);
     }
 
     @Override
-    public AirportResponse getAirportById(Long id) throws Exception {
-        Airport airport = airportRepository.findById(id).orElseThrow(
-                () -> new Exception("Airport not exist with provided id")
-        );
-        return AirportMapper.toResponse(airport);
+    @Transactional
+    public List<AirportResponse> createBulkAirports(List<AirportRequest> requests)
+            throws AirportException, CityException {
+        List<AirportResponse> createdAirports = new ArrayList<>();
+        List<String> skippedCodes = new ArrayList<>();
+
+        for (AirportRequest request : requests) {
+            if (airportRepository.findByIataCode(request.getIataCode()).isPresent()) {
+                skippedCodes.add(request.getIataCode() + " (already exists)");
+                continue;
+            }
+
+            Optional<City> cityOpt = cityRepository.findById(request.getCityId());
+            if (cityOpt.isEmpty()) {
+                skippedCodes.add(request.getIataCode() + " (city not found with id: " + request.getCityId() + ")");
+                continue;
+            }
+
+            Airport airport = AirportMapper.toEntity(request);
+            airport.setCity(cityOpt.get());
+
+            Airport savedAirport = airportRepository.save(airport);
+            createdAirports.add(AirportMapper.toResponse(savedAirport));
+        }
+
+        if (!skippedCodes.isEmpty()) {
+            log.info("Bulk airport creation - skipped: {}", skippedCodes);
+        }
+        log.info("Bulk airport creation - created {} out of {} airports", createdAirports.size(), requests.size());
+
+        return createdAirports;
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "airports", key = "#id")
+    public AirportResponse getAirportById(Long id) {
+        Airport airport = airportRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Airport not found with id: " + id));
+        return AirportMapper.toResponse(airport);
+    }
+
+
+    @Override
+    @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "allAirports")
     public List<AirportResponse> getAllAirports() {
         return airportRepository.findAll().stream()
                 .map(AirportMapper::toResponse)
@@ -51,30 +104,52 @@ public class AirportServiceImpl implements AirportService {
     }
 
     @Override
-    public AirportResponse updateAirportById(Long id, AirportRequest request) throws Exception {
-        Airport airport = airportRepository.findById(id).orElseThrow(
-                () -> new Exception("Airport not exist with the id " + id));
+    @Transactional
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "airports", key = "#id"),
+            @CacheEvict(cacheNames = "allAirports", allEntries = true),
+            @CacheEvict(cacheNames = "airportsByIata", allEntries = true),
+            @CacheEvict(cacheNames = "airportsByCity", allEntries = true)
+    })
+    public AirportResponse updateAirport(Long id, AirportRequest request) throws AirportException, CityException {
+        Airport existingAirport = airportRepository.findById(id)
+                .orElseThrow(() -> new AirportException("Airport not found with id: " + id));
 
-        if ((airport.getIataCode() != null) && (!airport.getIataCode().equals(request.getIataCode()))
-                && (airportRepository.findByIataCode(request.getIataCode()).isPresent())
-        ) {
-            throw new Exception("Airport with Iata Code already Exist");
+        if (request.getIataCode() != null
+                && !existingAirport.getIataCode().equals(request.getIataCode())
+                && airportRepository.findByIataCode(request.getIataCode()).isPresent()) {
+            throw new AirportException("IATA code " + request.getIataCode() + " is already taken.");
         }
-        AirportMapper.updateEntity(request,airport);
 
-        Airport updatedAirport=airportRepository.save(airport);
+        if (request.getCityId() != null) {
+            City newCity = cityRepository.findById(request.getCityId())
+                    .orElseThrow(() -> new CityException("City not found with id: " + request.getCityId()));
+            existingAirport.setCity(newCity);
+        }
+
+        AirportMapper.updateEntity(request, existingAirport);
+
+        Airport updatedAirport = airportRepository.save(existingAirport);
         return AirportMapper.toResponse(updatedAirport);
     }
 
     @Override
-    public void deleteAirportById(Long id) throws Exception {
-        Airport airport = airportRepository.findById(id).orElseThrow(
-                () -> new Exception("Airport not exist with provided id")
-        );
+    @Transactional
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "airports", key = "#id"),
+            @CacheEvict(cacheNames = "allAirports", allEntries = true),
+            @CacheEvict(cacheNames = "airportsByIata", allEntries = true),
+            @CacheEvict(cacheNames = "airportsByCity", allEntries = true)
+    })
+    public void deleteAirport(Long id) throws AirportException {
+        Airport airport = airportRepository.findById(id)
+                .orElseThrow(() -> new AirportException("Airport not found with id: " + id));
         airportRepository.delete(airport);
     }
 
     @Override
+    @Transactional(readOnly = true)
+    @Cacheable(cacheNames = "airportsByCity", key = "#cityId")
     public List<AirportResponse> getAirportsByCityId(Long cityId) {
         return airportRepository.findByCityId(cityId).stream()
                 .map(AirportMapper::toResponse)

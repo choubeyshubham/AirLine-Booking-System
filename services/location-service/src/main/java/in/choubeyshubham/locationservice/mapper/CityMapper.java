@@ -7,6 +7,8 @@ import in.choubeyshubham.payload.response.CityResponse;
 
 import java.util.List;
 
+
+
 public class CityMapper {
 
     public static City toEntity(CityRequest request) {
@@ -18,9 +20,9 @@ public class CityMapper {
                 .countryCode(request.getCountryCode())
                 .countryName(request.getCountryName())
                 .regionCode(request.getRegionCode())
+                .timeZoneId(request.getTimeZoneOffset())
                 .build();
     }
-
 
     public static CityResponse toResponse(City city) {
         if (city == null) return null;
@@ -36,18 +38,21 @@ public class CityMapper {
     }
 
     public static City updateEntity(City city, CityRequest request) {
-        if(request.getName() != null) city.setName(request.getName().trim());
-
-        if(request.getCityCode() != null) city.setCityCode(request.getCityCode().toUpperCase().trim());
-
-        if(request.getCountryCode() != null) city.setCountryCode(request.getCountryCode().toUpperCase().trim());
-
-        if (request.getCountryName() != null) city.setCountryName(request.getCountryName().trim());
-
-        if(request.getRegionCode() != null) city.setRegionCode(request.getRegionCode().toUpperCase().trim());
-
+        if (request.getName() != null) {
+            city.setName(request.getName().trim());
+        }
+        if (request.getCityCode() != null) {
+            city.setCityCode(request.getCityCode().toUpperCase().trim());
+        }
+        if (request.getCountryCode() != null) {
+            city.setCountryCode(request.getCountryCode().toUpperCase().trim());
+        }
+        if (request.getCountryName() != null) {
+            city.setCountryName(request.getCountryName().trim());
+        }
+        if (request.getRegionCode() != null) {
+            city.setRegionCode(request.getRegionCode().toUpperCase().trim());
+        }
         return city;
     }
-
-
 }
