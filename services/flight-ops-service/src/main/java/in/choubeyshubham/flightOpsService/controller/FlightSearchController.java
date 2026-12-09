@@ -2,9 +2,11 @@ package in.choubeyshubham.flightOpsService.controller;
 
 
 import in.choubeyshubham.enums.CabinClassType;
+import in.choubeyshubham.payload.request.FlightSearchRequest;
 import in.choubeyshubham.payload.response.FlightInstanceResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;

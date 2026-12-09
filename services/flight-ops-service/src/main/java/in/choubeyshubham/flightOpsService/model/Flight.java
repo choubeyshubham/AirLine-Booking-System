@@ -10,35 +10,44 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.Instant;
 
-
 @Entity
+@Table(name = "flights")
 @Getter
 @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @EntityListeners(AuditingEntityListener.class)
+@ToString(exclude = {})
+@EqualsAndHashCode(of = "id")
 public class Flight {
+
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)//
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false, length = 10)
     private String flightNumber;
 
-    @Column(nullable = false)  
+    // Cross-service ref: Airline is in airline-core-service
+    @Column(name = "airline_id", nullable = false)
     private Long airlineId;
 
-    @Column(nullable = false)
+    // Cross-service ref: Aircraft is in airline-core-service
+    @Column(name = "aircraft_id", nullable = false)
     private Long aircraftId;
 
-    @Column(nullable = false)
+    // Cross-service ref: Airport is in location-service
+    @Column(name = "departure_airport_id", nullable = false)
     private Long departureAirportId;
 
-    @Column(nullable = false)
+    // Cross-service ref: Airport is in location-service
+    @Column(name = "arrival_airport_id", nullable = false)
     private Long arrivalAirportId;
 
-    private FlightStatus status=FlightStatus.SCHEDULED;
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private FlightStatus status;
 
     @CreatedDate
     @Column(updatable = false, nullable = false)
@@ -47,4 +56,15 @@ public class Flight {
     @LastModifiedDate
     @Column(nullable = false)
     private Instant updatedAt;
+
+    @PrePersist
+    public void preCreate() {
+        this.createdAt = Instant.now();
+        this.updatedAt = Instant.now();
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        this.updatedAt = Instant.now();
+    }
 }
