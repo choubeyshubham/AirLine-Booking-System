@@ -8,8 +8,8 @@ import in.choubeyshubham.payload.response.AircraftResponse;
 
 public class AircraftMapper {
 
-    public static Aircraft toEntity(AircraftRequest request, Airline airline){
-        if(request == null){return null;}
+    public static Aircraft toEntity(AircraftRequest request, Airline airline) {
+        if (request == null) return null;
 
         return Aircraft.builder()
                 .code(request.getCode())
@@ -70,7 +70,7 @@ public class AircraftMapper {
                 .build();
     }
 
-    public static void updateEntity(Aircraft aircraft, AircraftRequest request) {
+    public static void updateEntity(Aircraft aircraft, AircraftRequest request, Airline airline) {
         if (aircraft == null || request == null) return;
 
         aircraft.setCode(request.getCode());
@@ -89,7 +89,7 @@ public class AircraftMapper {
         aircraft.setNextMaintenanceDate(request.getNextMaintenanceDate());
         aircraft.setStatus(request.getStatus());
         aircraft.setIsAvailable(request.getIsAvailable());
+        aircraft.setAirline(airline);
         aircraft.setCurrentAirportId(request.getCurrentAirportId());
     }
-
 }

@@ -1,24 +1,52 @@
+eureka:
+  instance:
+    prefer-ip-address: true
+    instance-id: ${spring.application.name}:${spring.application.instance_id:${random.value}}
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+
 spring:
   application:
     name: airline-core-service
+  config:
+    import: optional:configserver:http://localhost:8888
 
-  cloud:
-    config:
-      enabled: false
+  data:
+    redis:
+      host: ${SPRING_DATA_REDIS_HOST:localhost}
+      port: ${SPRING_DATA_REDIS_PORT:6379}
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 4
+          min-idle: 1
+  cache:
+    type: redis
 
-  datasource:
-    url: jdbc:mysql://localhost:3306/airline_location_db
-    username: shubham
-    password: shubham96
+info:
+  app:
+    name: ${spring.application.name}
+    description: Manages airline and aircraft master data
+    version: 1.0.0
+    environment: development
 
-  jpa:
-    database-platform: org.hibernate.dialect.MySQLDialect
-    hibernate:
-      ddl-auto: update # Options: none, update, validate, create, create-drop
-    show-sql: true # Prints SQL queries in the console for debugging
-    properties:
-      hibernate:
-        format_sql: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health, info
+  endpoint:
+    health:
+      show-details: always
+    info:
+      enabled: true
+  info:
+    env:
+      enabled: true
+    java:
+      enabled: true
+    os:
+      enabled: true
 
-server:
-  port: 5001

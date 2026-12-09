@@ -17,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+
+
 @RestController
 @RequestMapping("/api/airlines")
 @RequiredArgsConstructor
@@ -24,28 +26,27 @@ public class AirlineController {
 
     private final AirlineService airlineService;
 
+    // ---------- CRUD ----------
+
     @PostMapping
     public ResponseEntity<AirlineResponse> createAirline(
-            @Valid @RequestBody AirlineRequest airlineRequest,
+            @Valid @RequestBody AirlineRequest request,
             @RequestHeader("X-User-Id") Long userId) {
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(
-                airlineService.createAirline(airlineRequest,userId)
-        );
-
+        return ResponseEntity.ok(airlineService.createAirline(request, userId));
     }
+
+
 
     @GetMapping("/admin")
     public ResponseEntity<AirlineResponse> getAirlineByOwner(
-            @RequestHeader("X-User-Id") Long userId) throws Exception {
-        System.out.println("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"+userId);
+            @RequestHeader("X-User-Id") Long userId) {
         return ResponseEntity.ok(airlineService.getAirlineByOwner(userId));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<AirlineResponse> getAirlineById(
 
-            @PathVariable Long id) throws Exception {
+            @PathVariable Long id) {
         return ResponseEntity.ok(airlineService.getAirlineById(id));
     }
 
@@ -56,41 +57,40 @@ public class AirlineController {
 
     @GetMapping("/dropdown")
     public ResponseEntity<List<AirlineDropdownItem>> getAirlinesForDropdown() {
-        return ResponseEntity.ok(airlineService.getAirlineDropdown());
+        return ResponseEntity.ok(airlineService.getAirlinesForDropdown());
     }
 
     @PutMapping
     public ResponseEntity<AirlineResponse> updateAirline(
             @Valid @RequestBody AirlineRequest request,
-            @RequestHeader("X-User-Id") Long userId) throws Exception {
+            @RequestHeader("X-User-Id") Long userId) {
         return ResponseEntity.ok(airlineService.updateAirline(request, userId));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<ApiResponse> deleteAirline(
+    public ResponseEntity<Void> deleteAirline(
             @PathVariable Long id,
-            @RequestHeader("X-User-Id") Long userId) throws Exception {
+            @RequestHeader("X-User-Id") Long userId) {
         airlineService.deleteAirline(id, userId);
-        ApiResponse res=new ApiResponse("airline deleted successfully");
-        return ResponseEntity.ok(
-                res
-        );
+        return ResponseEntity.noContent().build();
     }
 
 
     @PostMapping("/{id}/approve")
-    public ResponseEntity<AirlineResponse> approveAirline(@PathVariable Long id) throws Exception {
+    public ResponseEntity<AirlineResponse> approveAirline(@PathVariable Long id) {
         return ResponseEntity.ok(airlineService.changeStatusByAdmin(id, AirlineStatus.ACTIVE));
     }
 
     @PostMapping("/{id}/suspend")
-    public ResponseEntity<AirlineResponse> suspendAirline(@PathVariable Long id) throws Exception {
+    public ResponseEntity<AirlineResponse> suspendAirline(@PathVariable Long id) {
         return ResponseEntity.ok(airlineService.changeStatusByAdmin(id, AirlineStatus.INACTIVE));
     }
 
     @PostMapping("/{id}/ban")
-    public ResponseEntity<AirlineResponse> banAirline(@PathVariable Long id) throws Exception {
+    public ResponseEntity<AirlineResponse> banAirline(@PathVariable Long id) {
         return ResponseEntity.ok(airlineService.changeStatusByAdmin(id, AirlineStatus.BANNED));
     }
+
+
 
 }

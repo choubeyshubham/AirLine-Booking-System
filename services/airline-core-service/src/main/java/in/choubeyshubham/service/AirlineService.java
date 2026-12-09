@@ -1,34 +1,26 @@
 package in.choubeyshubham.service;
 
 import in.choubeyshubham.enums.AirlineStatus;
-import in.choubeyshubham.model.Airline;
 import in.choubeyshubham.payload.request.AirlineRequest;
 import in.choubeyshubham.payload.response.AirlineDropdownItem;
 import in.choubeyshubham.payload.response.AirlineResponse;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
-
 import java.util.List;
 
 public interface AirlineService {
 
-    AirlineResponse createAirline(AirlineRequest airlineRequest,Long ownerId);
-
-    AirlineResponse getAirlineByOwner(Long ownerId)  throws Exception;
-
-    AirlineResponse getAirlineById(Long id)  throws Exception;
-
+    // ----- CRUD -----
+    AirlineResponse createAirline(AirlineRequest request, Long ownerId);
+    AirlineResponse getAirlineByOwner(Long ownerId);
+    AirlineResponse getAirlineById(Long id);
     Page<AirlineResponse> getAllAirlines(Pageable pageable);
+    AirlineResponse updateAirline(AirlineRequest request, Long ownerId);
+    void deleteAirline(Long id, Long ownerId);
 
-    AirlineResponse updateAirline(AirlineRequest airlineRequest,Long ownerId)  throws Exception;
+    AirlineResponse changeStatusByAdmin(Long airlineId, AirlineStatus status);
 
-    void deleteAirline(Long id,Long ownerId)  throws Exception;
-
-    AirlineResponse changeStatusByAdmin(Long airlineId, AirlineStatus status)  throws Exception;
-
-    List<AirlineDropdownItem> getAirlineDropdown();
-
-
-
+    // ----- Dropdown -----
+    List<AirlineDropdownItem> getAirlinesForDropdown();
 }
