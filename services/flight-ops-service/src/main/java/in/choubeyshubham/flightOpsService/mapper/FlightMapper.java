@@ -1,6 +1,7 @@
 package in.choubeyshubham.flightOpsService.mapper;
 
 
+import in.choubeyshubham.enums.FlightStatus;
 import in.choubeyshubham.flightOpsService.model.Flight;
 import in.choubeyshubham.payload.request.FlightRequest;
 import in.choubeyshubham.payload.response.AircraftResponse;
@@ -10,13 +11,14 @@ import in.choubeyshubham.payload.response.FlightResponse;
 
 public class FlightMapper {
 
-    public static Flight toEntity(FlightRequest request){
-        if(request == null) return null;
+    public static Flight toEntity(FlightRequest request) {
+        if (request == null) return null;
         return Flight.builder()
                 .flightNumber(request.getFlightNumber())
                 .aircraftId(request.getAircraftId())
                 .departureAirportId(request.getDepartureAirportId())
                 .arrivalAirportId(request.getArrivalAirportId())
+                .status(request.getStatus() != null ? request.getStatus() : FlightStatus.SCHEDULED)
                 .build();
     }
 
@@ -42,6 +44,7 @@ public class FlightMapper {
     public static void updateEntity(FlightRequest request, Flight existing) {
         if (request == null || existing == null) return;
         if (request.getFlightNumber() != null) existing.setFlightNumber(request.getFlightNumber());
+        if (request.getAirlineId() != null) existing.setAirlineId(request.getAirlineId());
         if (request.getAircraftId() != null) existing.setAircraftId(request.getAircraftId());
         if (request.getDepartureAirportId() != null) existing.setDepartureAirportId(request.getDepartureAirportId());
         if (request.getArrivalAirportId() != null) existing.setArrivalAirportId(request.getArrivalAirportId());

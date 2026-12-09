@@ -2,7 +2,7 @@ package in.choubeyshubham.flightOpsService.service.Impl;
 
 
 import in.choubeyshubham.enums.FlightStatus;
-import in.choubeyshubham.flightOpsService.client.AirlineClient;
+import in.choubeyshubham.exception.AirportException;
 import in.choubeyshubham.flightOpsService.client.LocationClient;
 import in.choubeyshubham.flightOpsService.mapper.FlightScheduleMapper;
 import in.choubeyshubham.flightOpsService.model.Flight;
@@ -13,127 +13,136 @@ import in.choubeyshubham.flightOpsService.service.FlightInstanceService;
 import in.choubeyshubham.flightOpsService.service.FlightScheduleService;
 import in.choubeyshubham.payload.request.FlightInstanceRequest;
 import in.choubeyshubham.payload.request.FlightScheduleRequest;
-import in.choubeyshubham.payload.response.AirlineResponse;
+import in.choubeyshubham.payload.response.AircraftResponse;
 import in.choubeyshubham.payload.response.AirportResponse;
 import in.choubeyshubham.payload.response.FlightScheduleResponse;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
+
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class FlightScheduleServiceImpl implements FlightScheduleService {
 
-    private final FlightRepository flightRepository;
     private final FlightScheduleRepository flightScheduleRepository;
+    private final FlightRepository flightRepository;
     private final FlightInstanceService flightInstanceService;
-    private final AirlineClient airlineClient;
+    private final AirlineIntegrationService airlineIntegrationService;
     private final LocationClient locationClient;
 
     @Override
-    public FlightScheduleResponse createFlightSchedule(
-            Long userId,
-            FlightScheduleRequest request) throws Exception {
-
-        AirlineResponse airlineResponse = airlineClient.getAirlineByOwner(userId);
-
+    public FlightScheduleResponse createFlightSchedule(Long userId, FlightScheduleRequest request) throws Exception {
         Flight flight = flightRepository.findById(request.getFlightId())
-                .orElseThrow(() -> new Exception("flight not found with given id"));
-
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Flight not found with id: " + request.getFlightId()));
 
         if (request.getEndDate().isBefore(request.getStartDate())) {
-            throw new Exception("end date is before start date");
+            throw new IllegalArgumentException("End date must be after start date");
         }
-        FlightSchedule flightSchedule = FlightScheduleMapper.toEntity(request, flight);
-        FlightSchedule savedSchedule = flightScheduleRepository.save(flightSchedule);
 
-//        create flight instance for saved scheduled
-//          11/03/2026 to 10/04/2026
-//          mon, tue, wed, thu
+        FlightSchedule schedule = FlightScheduleMapper.toEntity(
+                request, flight);
+        FlightSchedule savedSchedule = flightScheduleRepository.save(schedule);
 
-        List<DayOfWeek> operatingDays = savedSchedule.getOperatingDays();
-        LocalDate startDate = savedSchedule.getStartDate();
-        LocalDate endDate = savedSchedule.getEndDate();
+//      Generate FlightInstances For schedule
 
-        FlightInstanceRequest flightInstanceRequest = FlightInstanceRequest
-                .builder()
+        System.out.println("saved schedule: " + savedSchedule.getId());
+
+        AircraftResponse aircraft=airlineIntegrationService.getAircraftById(flight.getAircraftId());
+
+        List<DayOfWeek> operatingDays = schedule.getOperatingDays(); // e.g., MON, WED, FRI
+        LocalDate startDate = schedule.getStartDate();
+        LocalDate endDate = schedule.getEndDate();
+
+        FlightInstanceRequest flightInstanceRequest=FlightInstanceRequest.builder()
                 .scheduleId(savedSchedule.getId())
                 .flightId(flight.getId())
                 .arrivalAirportId(flight.getArrivalAirportId())
                 .departureAirportId(flight.getDepartureAirportId())
+                .totalSeats(aircraft.getTotalSeats())
                 .status(FlightStatus.SCHEDULED)
                 .build();
 
         for (LocalDate date = startDate; !date.isAfter(endDate); date = date.plusDays(1)) {
-
             if (operatingDays.contains(date.getDayOfWeek())) {
                 flightInstanceRequest.setDepartureDateTime(
-                        LocalDateTime.of(date, savedSchedule.getDepartureTime())
-                );
+                        LocalDateTime.of(date, schedule.getDepartureTime()));
                 flightInstanceRequest.setArrivalDateTime(
-                        LocalDateTime.of(date, savedSchedule.getArrivalTime())
-                );
-                flightInstanceService.createFlightInstance(airlineResponse.getId(), flightInstanceRequest);
+                        LocalDateTime.of(date, schedule.getArrivalTime()));
+                System.out.println("flightInstanceRequest: " + flightInstanceRequest.getScheduleId());
+                flightInstanceService.createFlightInstanceWithCabins(
+                        userId,flightInstanceRequest);
+
             }
-
         }
-
-        return convertToFlightScheduleResponse(savedSchedule);
+        return getFlightScheduleResponse(savedSchedule);
     }
 
     @Override
-    public FlightScheduleResponse getFlightScheduleById(Long id) throws Exception {
-        FlightSchedule flightSchedule = flightScheduleRepository.findById(id).orElseThrow(
-                () -> new Exception("flight schedule not found with id")
-        );
-        return convertToFlightScheduleResponse(flightSchedule);
+    @Transactional(readOnly = true)
+    public FlightScheduleResponse getFlightScheduleById(Long id) throws AirportException {
+        FlightSchedule schedule = flightScheduleRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Flight schedule not found with id: " + id));
+        return getFlightScheduleResponse(schedule);
     }
 
     @Override
     public List<FlightScheduleResponse> getFlightScheduleByAirline(Long userId) {
-//
-        AirlineResponse airlineResponse = airlineClient.getAirlineByOwner(userId);
-        List<FlightSchedule> schedules = flightScheduleRepository.findByFlightAirlineId(
-                airlineResponse.getId()
-        );
+        Long airlineId=airlineIntegrationService.getAirlineIdForUser(userId);
 
-        return schedules.stream().map(
-                this::convertToFlightScheduleResponse
-        ).toList();
+        System.out.println("airline id ----- "+airlineId);
+        List<FlightSchedule> schedules=flightScheduleRepository
+                .findByFlightAirlineId(airlineId);
+        return schedules
+                .stream()
+                .map(
+                        schedule -> {
+                            try {
+                                return getFlightScheduleResponse(schedule);
+                            } catch (AirportException e) {
+                                throw new RuntimeException(e);
+                            }
+                        }
+                ).collect(Collectors.toList());
     }
+
 
     @Override
-    public FlightScheduleResponse updateFlightSchedule(Long id, FlightScheduleRequest flightScheduleRequest) throws Exception {
-        FlightSchedule flightSchedule = flightScheduleRepository.findById(id).orElseThrow(
-                () -> new Exception("flight schedule not found with id")
-        );
-        FlightScheduleMapper.updateEntity(flightScheduleRequest, flightSchedule);
-        FlightSchedule updatedSchedule = flightScheduleRepository.save(flightSchedule);
+    public FlightScheduleResponse updateFlightSchedule(Long id, FlightScheduleRequest request) throws AirportException {
+        FlightSchedule existing = flightScheduleRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Flight schedule not found with id: " + id));
 
-        return convertToFlightScheduleResponse(updatedSchedule);
+        FlightScheduleMapper.updateEntity(request, existing);
+        FlightSchedule saved = flightScheduleRepository.save(existing);
+        return getFlightScheduleResponse(saved);
     }
+
+
 
     @Override
-    public void deleteFlightSchedule(Long id) throws Exception {
-        FlightSchedule flightSchedule = flightScheduleRepository.findById(id).orElseThrow(
-                () -> new Exception("flight schedule not found with id")
-        );
-        flightScheduleRepository.delete(flightSchedule);
+    public void deleteFlightSchedule(Long id) {
+        FlightSchedule schedule = flightScheduleRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Flight schedule not found with id: " + id));
+        flightScheduleRepository.delete(schedule);
     }
 
-    private FlightScheduleResponse convertToFlightScheduleResponse(FlightSchedule flightSchedule) {
-//      fetch actual airport data from airline core service
-        AirportResponse departureAirport = locationClient
-                .getAirportById(flightSchedule.getDepartureAirportId());
-        AirportResponse arrivalAirport = locationClient
-                .getAirportById(flightSchedule.getArrivalAirportId());
-        return FlightScheduleMapper.toResponse(
-                flightSchedule, arrivalAirport, departureAirport
-        );
+    public FlightScheduleResponse getFlightScheduleResponse(
+            FlightSchedule schedule) throws AirportException {
+        AirportResponse arrivalAirport=locationClient.getAirportById(schedule.getArrivalAirportId());
+        AirportResponse departureAirport=locationClient.getAirportById(schedule.getDepartureAirportId());
+        return FlightScheduleMapper.toResponse(schedule,
+                arrivalAirport,departureAirport);
     }
 }
-
