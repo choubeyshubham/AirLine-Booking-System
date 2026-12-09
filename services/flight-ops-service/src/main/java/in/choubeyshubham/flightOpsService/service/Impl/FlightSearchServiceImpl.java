@@ -10,6 +10,7 @@ import in.choubeyshubham.flightOpsService.mapper.FlightInstanceMapper;
 import in.choubeyshubham.flightOpsService.model.FlightInstance;
 import in.choubeyshubham.flightOpsService.repository.FlightInstanceRepository;
 import in.choubeyshubham.flightOpsService.service.FlightSearchService;
+import in.choubeyshubham.flightOpsService.specification.FlightInstanceSpecification;
 import in.choubeyshubham.payload.request.FlightSearchRequest;
 import in.choubeyshubham.payload.response.*;
 import lombok.RequiredArgsConstructor;
