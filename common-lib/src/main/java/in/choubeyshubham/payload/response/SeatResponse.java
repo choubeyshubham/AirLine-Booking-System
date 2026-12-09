@@ -1,5 +1,6 @@
 package in.choubeyshubham.payload.response;
 
+
 import in.choubeyshubham.enums.SeatType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -13,7 +14,6 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SeatResponse {
-
     private Long id;
     private String seatNumber;
     private Integer seatRow;
@@ -30,14 +30,17 @@ public class SeatResponse {
     private Double totalPrice;
 
     private Boolean hasExtraLegroom;
-
+    private Boolean hasBassinet;
+    private Boolean isNearLavatory;
+    private Boolean isNearGalley;
     private Boolean hasPowerOutlet;
     private Boolean hasTvScreen;
-
+    private Boolean isWheelchairAccessible;
     private Boolean hasExtraWidth;
 
     private Integer seatPitch;
     private Integer seatWidth;
+    private Integer reclineAngle;
 
     private Long seatMapId;
     private String seatMapName;
