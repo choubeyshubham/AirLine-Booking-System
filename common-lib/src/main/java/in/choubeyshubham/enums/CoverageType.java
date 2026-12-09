@@ -1,10 +1,13 @@
 package in.choubeyshubham.enums;
 
+
 public enum CoverageType {
+    // Baggage related coverage
     BAGGAGE_LOSS,
     BAGGAGE_DELAY,
     BAGGAGE_ASSISTANCE,
 
+    // Personal coverage
     PERSONAL_ACCIDENT,
 
     // Flight disruption coverage

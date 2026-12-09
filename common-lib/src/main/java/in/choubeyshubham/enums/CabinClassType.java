@@ -6,3 +6,4 @@ public enum CabinClassType {
     BUSINESS,
     FIRST
 }
+
