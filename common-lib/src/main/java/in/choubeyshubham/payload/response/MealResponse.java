@@ -7,12 +7,12 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
+
 @Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class MealResponse {
-
     private Long id;
     private String code;
     private String name;
@@ -20,7 +20,11 @@ public class MealResponse {
     private String mealType;
     private String dietaryRestriction;
     private String ingredients;
+    private String allergens;
+    private String nutritionalInfo;
     private String imageUrl;
+    private Double price;
+    private String currency;
     private Boolean available;
     private Boolean requiresAdvanceBooking;
     private Integer advanceBookingHours;

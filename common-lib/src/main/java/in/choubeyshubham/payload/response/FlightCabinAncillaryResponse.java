@@ -10,7 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class FlightCabinAncillaryResponse {
-
     private Long id;
     private Long flightId;
     private Long cabinClassId;
@@ -18,6 +17,6 @@ public class FlightCabinAncillaryResponse {
     private Boolean available;
     private Integer maxQuantity;
     private Double price;
+    private String currency;
     private Boolean includedInFare;
-
 }

@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -41,6 +42,9 @@ public class FlightInstanceResponse {
     private Integer maxAdvanceBookingDays;
     private Boolean isActive;
 
+    private String terminal;
+    private String gate;
 
+    private Long version;
     private FareResponse fare;
 }

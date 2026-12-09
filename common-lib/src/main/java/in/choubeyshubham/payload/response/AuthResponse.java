@@ -1,6 +1,7 @@
 package in.choubeyshubham.payload.response;
 
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import in.choubeyshubham.dto.UserDTO;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -9,12 +10,10 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class AuthResponse {
-
     private String jwt;
-    public String message;
-    public String title;
-    public UserDTO user;
-
-
+    private String message;
+    private String title;
+    private UserDTO user;
 }

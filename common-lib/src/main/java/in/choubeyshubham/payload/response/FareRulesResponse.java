@@ -7,11 +7,14 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
+
+
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class FareRulesResponse {
+
     private Long id;
     private String ruleName;
     private Long fareId;

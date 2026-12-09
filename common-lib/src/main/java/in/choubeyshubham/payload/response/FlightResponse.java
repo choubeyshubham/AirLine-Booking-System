@@ -27,6 +27,7 @@ public class FlightResponse {
     private FlightStatus status;
     private Double lowestPrice;
     private Integer totalAvailableSeats;
+
     private Instant createdAt;
     private Instant updatedAt;
 }

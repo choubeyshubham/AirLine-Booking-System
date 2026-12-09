@@ -13,8 +13,8 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 public class BaggagePolicyResponse {
-    private Long id;
 
+    private Long id;
     private String name;
     private String description;
 
@@ -22,7 +22,7 @@ public class BaggagePolicyResponse {
     private Double cabinBaggageMaxWeight;
     private Integer cabinBaggagePieces;
     private Double cabinBaggageWeightPerPiece;
-    private Integer cabinBaggageMaxDimension;
+    private Double cabinBaggageMaxDimension;
 
     // Check-in baggage
     private Double checkInBaggageMaxWeight;

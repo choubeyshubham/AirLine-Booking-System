@@ -1,9 +1,9 @@
 package in.choubeyshubham.payload.response;
 
 
+import in.choubeyshubham.dto.UserDTO;
 import in.choubeyshubham.embeddable.Support;
 import in.choubeyshubham.enums.AirlineStatus;
-import in.choubeyshubham.dto.UserDTO;
 import lombok.*;
 
 import java.time.Instant;
@@ -34,11 +34,12 @@ public class AirlineResponse {
 
     private Long headquartersCityId;
 //    private String headquartersCityName;
+//
 //    private String supportEmail;
 //    private String supportPhone;
 //    private String supportHours;
 
-        private Instant createdAt;
+    private Instant createdAt;
     private Instant updatedAt;
 
     private Long ownerId;

@@ -10,12 +10,13 @@ import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
+
+
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class FlightInstanceCabinResponse {
-
     private Long id;
     private Long flightInstanceId;
     private CabinClassType cabinClassType;
@@ -28,6 +29,5 @@ public class FlightInstanceCabinResponse {
     private Integer bookedSeats;
     private Integer availableSeats;
     private Boolean isActive;
-
-
+    private Boolean canBook;
 }
