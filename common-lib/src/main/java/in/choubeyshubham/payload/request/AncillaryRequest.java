@@ -1,7 +1,7 @@
 package in.choubeyshubham.payload.request;
 
 
-import in.choubeyshubham.domain.AncillaryMetadata;
+import in.choubeyshubham.domain.metadata.AncillaryMetadata;
 import in.choubeyshubham.enums.AncillaryType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

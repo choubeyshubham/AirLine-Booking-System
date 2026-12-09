@@ -1,6 +1,6 @@
 package in.choubeyshubham.ancillaryservice.services;
 
-import in.choubeyshubham.domain.AncillaryMetadata;
+import in.choubeyshubham.domain.metadata.AncillaryMetadata;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Convert;
 import tools.jackson.databind.ObjectMapper;

@@ -1,6 +1,6 @@
 package in.choubeyshubham.payload.response;
 
-import in.choubeyshubham.domain.AncillaryMetadata;
+import in.choubeyshubham.domain.metadata.AncillaryMetadata;
 import in.choubeyshubham.enums.AncillaryType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
