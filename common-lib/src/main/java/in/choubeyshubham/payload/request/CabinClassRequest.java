@@ -1,13 +1,15 @@
 package in.choubeyshubham.payload.request;
 
 
-import in.choubeyshubham.enums.CabinClassType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+
+
 
 @Data
 @Builder
@@ -15,15 +17,17 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class CabinClassRequest {
 
-    @NotNull(message = "Name is required")
-    private CabinClassType name;
+    @NotBlank(message = "Name is required")
+    private String name;
 
-    @NotBlank(message = "code is required")
+    @NotBlank
+    @Size(min = 1, max = 5)
     private String code;
 
+    @Size(max = 500)
     private String description;
 
-    @NotNull(message = "aircraftId is required")
+    @NotNull
     private Long aircraftId;
 
     private Integer displayOrder;

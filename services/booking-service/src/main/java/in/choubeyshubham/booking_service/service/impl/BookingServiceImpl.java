@@ -78,7 +78,7 @@ public class BookingServiceImpl implements BookingService {
 
         // Set seat instance IDs from passenger requests
         List<Long> seatInstanceIds = request.getPassengers().stream()
-                .map(PassengerRequest::getSeatInstanceId)
+                .map( PassengerRequest::getSeatInstanceId)
                 .collect(Collectors.toList());
         booking.setSeatInstanceIds(seatInstanceIds);
 

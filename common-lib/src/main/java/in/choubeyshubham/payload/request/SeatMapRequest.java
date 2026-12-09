@@ -18,8 +18,8 @@ public class SeatMapRequest {
     @NotBlank(message = "Seat map name is required")
     private String name;
 
+    @NotNull(message = "Total rows is required")
     @Positive
-    @NotNull(message = "total row is required")
     private Integer totalRows;
 
     @NotNull(message = "Left seats per row is required")
@@ -32,4 +32,3 @@ public class SeatMapRequest {
 
     private Long cabinClassId;
 }
-

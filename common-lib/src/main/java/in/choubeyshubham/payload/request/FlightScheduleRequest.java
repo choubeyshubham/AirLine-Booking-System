@@ -1,6 +1,7 @@
 package in.choubeyshubham.payload.request;
 
 
+import in.choubeyshubham.enums.RecurrenceType;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,6 +22,10 @@ public class FlightScheduleRequest {
     @NotNull(message = "Flight ID is required")
     private Long flightId;
 
+    private Long departureAirportId;
+
+    private Long arrivalAirportId;
+
     @NotNull(message = "Departure time is required")
     private LocalTime departureTime;
 
@@ -32,6 +37,8 @@ public class FlightScheduleRequest {
 
     @NotNull(message = "End date is required")
     private LocalDate endDate;
+
+    private RecurrenceType recurrenceType;
 
     private List<DayOfWeek> operatingDays;
 

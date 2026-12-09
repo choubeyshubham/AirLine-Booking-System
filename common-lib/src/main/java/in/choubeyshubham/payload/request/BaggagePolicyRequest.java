@@ -10,19 +10,20 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
 public class BaggagePolicyRequest {
 
     @NotBlank(message = "Policy name is required")
     private String name;
 
-    @NotNull(message = "fare id is required")
+    @NotNull(message = "Fare ID is required")
     private Long fareId;
 
     private String description;
 
+    // Cabin baggage
     @PositiveOrZero
     private Double cabinBaggageMaxWeight;
 
@@ -32,7 +33,8 @@ public class BaggagePolicyRequest {
     @PositiveOrZero
     private Double cabinBaggageWeightPerPiece;
 
-    private Integer cabinBaggageMaxDimension;
+    @PositiveOrZero
+    private Double cabinBaggageMaxDimension;
 
     // Check-in baggage
     @PositiveOrZero
@@ -50,4 +52,5 @@ public class BaggagePolicyRequest {
     // Benefits
     private Boolean priorityBaggage;
     private Boolean extraBaggageAllowance;
+
 }

@@ -4,6 +4,8 @@ package in.choubeyshubham.payload.request;
 import in.choubeyshubham.enums.SeatType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -15,15 +17,17 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class SeatRequest {
 
-    @NotBlank(message="seat number is required")
+    @NotBlank(message = "Seat number is required")
+    @Size(min = 2, max = 10)
     private String seatNumber;
 
     @NotNull(message = "Seat row is required")
+    @Positive
     private Integer seatRow;
 
     private Character columnLetter;
 
-    @NotNull(message = "seat type is required")
+    @NotNull(message = "Seat type is required")
     private SeatType seatType;
 
     @NotNull(message = "Seat map ID is required")
@@ -40,13 +44,15 @@ public class SeatRequest {
     private Double premiumSurcharge;
 
     private Boolean hasExtraLegroom;
-
+    private Boolean hasBassinet;
+    private Boolean isNearLavatory;
+    private Boolean isNearGalley;
     private Boolean hasPowerOutlet;
     private Boolean hasTvScreen;
-
+    private Boolean isWheelchairAccessible;
     private Boolean hasExtraWidth;
 
     private Integer seatPitch;
     private Integer seatWidth;
-
+    private Integer reclineAngle;
 }

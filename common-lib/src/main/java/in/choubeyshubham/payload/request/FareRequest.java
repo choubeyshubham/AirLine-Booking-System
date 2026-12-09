@@ -1,5 +1,6 @@
 package in.choubeyshubham.payload.request;
 
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -27,6 +28,7 @@ public class FareRequest {
     @NotNull(message = "Cabin class ID is required")
     private Long cabinClassId;
 
+    // Pricing
     @NotNull(message = "Base fare is required")
     @Positive
     private Double baseFare;

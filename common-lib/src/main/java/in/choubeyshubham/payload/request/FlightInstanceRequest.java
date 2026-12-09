@@ -12,6 +12,8 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
+
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -21,6 +23,7 @@ public class FlightInstanceRequest {
     @NotNull(message = "Flight ID is required")
     private Long flightId;
 
+    private Long airlineId;
 
     private Long scheduleId;
 
@@ -46,5 +49,7 @@ public class FlightInstanceRequest {
     private Integer minAdvanceBookingDays;
     private Integer maxAdvanceBookingDays;
     private Boolean isActive;
-}
 
+    private String terminal;
+    private String gate;
+}

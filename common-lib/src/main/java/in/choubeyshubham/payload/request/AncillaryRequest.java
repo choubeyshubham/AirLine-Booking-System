@@ -11,13 +11,14 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class AncillaryRequest {
 
-    @NotNull(message = "Ancillary Type Is Required")
+    @NotNull(message = "Ancillary type is required")
     private AncillaryType type;
 
     @Size(max = 100, message = "Sub-type cannot be longer than 100 characters")

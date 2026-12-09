@@ -28,6 +28,11 @@ public class FlightInstanceCabinRequest {
     @Positive
     private Double baseFare;
 
+    @NotNull
+    private Double windowSurcharge;
+
+    @NotNull
+    private Double aisleSurcharge;
 
     @NotNull
     @PositiveOrZero
@@ -39,5 +44,4 @@ public class FlightInstanceCabinRequest {
 
     private Double currentPrice;
     private Boolean isActive;
-
 }
