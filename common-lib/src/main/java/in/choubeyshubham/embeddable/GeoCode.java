@@ -6,8 +6,8 @@ import lombok.*;
 
 @Embeddable
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 @Builder
 public class GeoCode {
     private Double latitude;

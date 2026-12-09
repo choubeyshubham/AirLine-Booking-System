@@ -1,5 +1,6 @@
 package in.choubeyshubham.embeddable;
 
+
 import jakarta.persistence.Embeddable;
 import lombok.*;
 

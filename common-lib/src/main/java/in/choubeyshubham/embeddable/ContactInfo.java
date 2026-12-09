@@ -4,6 +4,7 @@ package in.choubeyshubham.embeddable;
 import jakarta.persistence.Embeddable;
 import lombok.*;
 
+@Data
 @Embeddable
 @Getter
 @Setter
@@ -14,4 +15,6 @@ public class ContactInfo {
 
     private String email;
     private String phone;
+
+
 }
