@@ -11,6 +11,7 @@ import in.choubeyshubham.payload.response.PaymentDTO;
 import in.choubeyshubham.payload.response.PaymentInitiateResponse;
 import in.choubeyshubham.payload.response.PaymentLinkResponse;
 import in.choubeyshubham.payment_service.client.UserClient;
+import in.choubeyshubham.payment_service.event.PaymentEventProducer;
 import in.choubeyshubham.payment_service.mapper.PaymentMapper;
 import in.choubeyshubham.payment_service.model.Payment;
 import in.choubeyshubham.payment_service.repository.PaymentRepository;
@@ -30,6 +31,8 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import static java.rmi.server.LogStream.log;
+
 @Service
 @RequiredArgsConstructor
 @Slf4j
@@ -44,7 +47,7 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional
     public PaymentInitiateResponse initiatePayment(PaymentInitiateRequest request) throws PaymentException {
         try {
-            log.info("Initiating payment for user: {} with gateway: {}",
+            PaymentServiceImpl.log.info("Initiating payment for user: {} with gateway: {}",
                     request.getUserId(), request.getGateway());
 
             // Check if payment already exists for this booking
@@ -96,11 +99,11 @@ public class PaymentServiceImpl implements PaymentService {
                 // TODO: Integrate with Stripe gateway service
             }
 
-            log.info("Payment initiated successfully with ID: {}", payment.getId());
+            PaymentServiceImpl.log.info("Payment initiated successfully with ID: {}", payment.getId());
             return response;
 
         } catch (Exception e) {
-            log.error("Error initiating payment: {}", e.getMessage(), e);
+            PaymentServiceImpl.log.error("Error initiating payment: {}", e.getMessage(), e);
             throw new PaymentException("Failed to initiate payment: " + e.getMessage());
         }
     }
@@ -114,7 +117,7 @@ public class PaymentServiceImpl implements PaymentService {
         JSONObject paymentDetails = razorpayService
                 .fetchPaymentDetails(request.getRazorpayPaymentId());
 
-        System.out.println("gatway payment details: " + paymentDetails);
+        log("gatway payment details: " + paymentDetails);
 
 
         String status = paymentDetails.optString("status");
@@ -154,12 +157,12 @@ public class PaymentServiceImpl implements PaymentService {
 
             // Save payment first
             payment = paymentRepository.save(payment);
-            System.out.println("send payment event and payment status is : "+status);
+            log("send payment event and payment status is : "+status);
             paymentEventProducer.sendPaymentCompleted(payment);
         } else {
             payment.setStatus(PaymentStatus.FAILED);
             payment.setFailureReason("Payment verification failed");
-            log.error("Payment verification failed: {}", payment.getId());
+            PaymentServiceImpl.log.error("Payment verification failed: {}", payment.getId());
             payment = paymentRepository.save(payment);
 
             paymentEventProducer.sendPaymentFailed(payment);
