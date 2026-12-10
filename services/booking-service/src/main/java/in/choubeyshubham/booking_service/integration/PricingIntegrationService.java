@@ -1,6 +1,6 @@
 package in.choubeyshubham.booking_service.integration;
 
-public interface v {
+public interface PricingIntegrationService {
 
     Double calculateFareTotal(Long fareId);
 }
