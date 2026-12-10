@@ -9,7 +9,7 @@
 
     <parent>
         <groupId>in.choubeyshubham</groupId>
-        <artifactId>Airline-Booking-System</artifactId>
+        <artifactId>airline-microservice</artifactId>
         <version>0.0.1-SNAPSHOT</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
@@ -19,6 +19,7 @@
 
     <name>common-lib</name>
     <description>Shared DTOs, enums, and utilities for airline microservices</description>
+
 
     <dependencies>
 

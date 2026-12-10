@@ -4,6 +4,7 @@ package in.choubeyshubham.flightOpsService.service.Impl;
 import in.choubeyshubham.enums.FlightStatus;
 import in.choubeyshubham.exception.AirportException;
 import in.choubeyshubham.flightOpsService.client.LocationClient;
+import in.choubeyshubham.flightOpsService.integration.AirlineIntegrationService;
 import in.choubeyshubham.flightOpsService.mapper.FlightScheduleMapper;
 import in.choubeyshubham.flightOpsService.model.Flight;
 import in.choubeyshubham.flightOpsService.model.FlightSchedule;

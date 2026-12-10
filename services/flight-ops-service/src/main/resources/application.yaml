@@ -56,8 +56,8 @@ resilience4j:
           - java.util.concurrent.TimeoutException
           - feign.FeignException
         ignore-exceptions:
-          - com.zosh.common_lib.exception.UserException
-          - com.zosh.common_lib.exception.AirportException
+          - in.choubeyshubham.common_lib.exception.UserException
+          - in.choubeyshubham.common_lib.exception.AirportException
     instances:
       AirlineClient:
         base-config: default

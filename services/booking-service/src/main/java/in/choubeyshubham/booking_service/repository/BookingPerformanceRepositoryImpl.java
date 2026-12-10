@@ -76,4 +76,3 @@ public class BookingPerformanceRepositoryImpl implements BookingPerformanceRepos
         return entityManager.createQuery(query).getResultList();
     }
 }
-

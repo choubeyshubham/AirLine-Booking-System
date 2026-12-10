@@ -12,6 +12,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
 
+
 @Repository
 public interface BookingRepository extends JpaRepository<Booking, Long>, BookingPerformanceRepository {
 
@@ -19,7 +20,10 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, Booking
 
     List<Booking> findByUserId(Long userId);
 
+
+
     long countByFlightInstanceId(Long flightInstanceId);
+
 
     @Query("SELECT b FROM Booking b " +
             "LEFT JOIN FETCH b.passengers " +
@@ -27,6 +31,7 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, Booking
             "LEFT JOIN FETCH b.tickets " +
             "WHERE b.id = :id")
     Optional<Booking> findByIdWithDetails(@Param("id") Long id);
+
 
     @Query("SELECT DISTINCT b FROM Booking b " +
             "LEFT JOIN FETCH b.passengers p " +
@@ -47,4 +52,3 @@ public interface BookingRepository extends JpaRepository<Booking, Long>, Booking
             @Param("flightInstanceId") Long flightInstanceId,
             Sort sort);
 }
-

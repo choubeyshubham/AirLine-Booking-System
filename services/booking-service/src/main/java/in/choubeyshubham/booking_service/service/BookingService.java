@@ -12,13 +12,23 @@ import java.util.List;
 
 public interface BookingService {
 
-    PaymentInitiateResponse createBooking(BookingRequest request, Long userId) throws ResourceNotFoundException, PaymentException;
+    PaymentInitiateResponse createBooking(BookingRequest request, Long userId)
+            throws ResourceNotFoundException, PaymentException;
 
-    BookingResponse updateBooking(Long id, BookingRequest request) throws ResourceNotFoundException;
+    BookingResponse updateBooking(Long id, BookingRequest request)
+            throws ResourceNotFoundException;
 
     BookingResponse getBookingById(Long id) throws ResourceNotFoundException;
 
-    List<BookingResponse> getBookingsByAirline(Long userId, String searchQuery, BookingStatus status, Long flightInstanceId, String sortDirection);
+
+
+    List<BookingResponse> getBookingsByAirline(
+            Long userId,
+            String searchQuery,
+            BookingStatus status,
+            Long flightInstanceId,
+            String sortDirection
+    );
 
     List<BookingResponse> getBookingsByUser(Long userId);
 

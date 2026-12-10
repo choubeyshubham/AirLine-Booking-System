@@ -12,6 +12,6 @@ public interface BookingPerformanceRepository {
 
     Double sumRevenueByFlightIdAndDateRange(Long flightId, LocalDateTime startDate, LocalDateTime endDate);
 
-    List<Booking> findBookingsByFlightIdAndDateRange(
+    List<com.zosh.services.model.Booking> findBookingsByFlightIdAndDateRange(
             Long flightId, LocalDateTime startDate, LocalDateTime endDate);
 }

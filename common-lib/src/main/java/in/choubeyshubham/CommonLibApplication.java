@@ -1,7 +1,4 @@
 package in.choubeyshubham;
-
-public class CommonApplication {
-
 /**
  * Marker class for the common-lib module.
  *
@@ -21,11 +18,7 @@ public class CommonApplication {
  * You can delete this class entirely once you add real shared classes
  * (DTOs, enums, exceptions, etc.) to this package.
  */
-
-
+public class CommonLibApplication {
     // This class exists only as a placeholder.
     // Replace it with actual shared code: DTOs, enums, utility classes.
-
-
-
 }
