@@ -3,6 +3,7 @@ package in.choubeyshubham.booking_service.event.listener;
 
 import in.choubeyshubham.booking_service.clients.FlightClient;
 import in.choubeyshubham.booking_service.clients.PricingClient;
+import in.choubeyshubham.booking_service.clients.UserClient;
 import in.choubeyshubham.booking_service.event.publisher.BookingEventProducer;
 import in.choubeyshubham.booking_service.model.Booking;
 import in.choubeyshubham.booking_service.repository.BookingRepository;
