@@ -1,10 +1,13 @@
 package in.choubeyshubham.booking_service.clients;
 
 
+import in.choubeyshubham.payload.response.FlightInstanceResponse;
+import in.choubeyshubham.payload.response.FlightResponse;
 import org.springframework.stereotype.Component;
 
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class FlightClientFallback implements FlightClient {

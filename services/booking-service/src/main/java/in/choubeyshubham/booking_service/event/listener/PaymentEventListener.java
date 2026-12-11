@@ -1,13 +1,22 @@
 package in.choubeyshubham.booking_service.event.listener;
 
 
+import in.choubeyshubham.booking_service.clients.FlightClient;
+import in.choubeyshubham.booking_service.clients.PricingClient;
 import in.choubeyshubham.booking_service.event.publisher.BookingEventProducer;
 import in.choubeyshubham.booking_service.model.Booking;
 import in.choubeyshubham.booking_service.repository.BookingRepository;
+import in.choubeyshubham.dto.UserDTO;
+import in.choubeyshubham.enums.BookingStatus;
+import in.choubeyshubham.event.PaymentCompletedEvent;
+import in.choubeyshubham.event.PaymentFailedEvent;
+import in.choubeyshubham.payload.response.FareResponse;
+import in.choubeyshubham.payload.response.FlightInstanceResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor

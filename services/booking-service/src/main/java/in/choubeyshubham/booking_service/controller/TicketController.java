@@ -4,6 +4,7 @@ package in.choubeyshubham.booking_service.controller;
 import in.choubeyshubham.booking_service.mapper.TicketMapper;
 import in.choubeyshubham.booking_service.model.Ticket;
 import in.choubeyshubham.booking_service.service.TicketService;
+import in.choubeyshubham.payload.response.TicketResponse;
 import lombok.RequiredArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.http.ResponseEntity;

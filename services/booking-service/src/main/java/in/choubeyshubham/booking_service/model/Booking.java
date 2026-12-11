@@ -1,6 +1,10 @@
 package in.choubeyshubham.booking_service.model;
 
 
+import in.choubeyshubham.embeddable.ContactInfo;
+import in.choubeyshubham.enums.BookingStatus;
+import in.choubeyshubham.enums.CabinClassType;
+import in.choubeyshubham.enums.TripType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;

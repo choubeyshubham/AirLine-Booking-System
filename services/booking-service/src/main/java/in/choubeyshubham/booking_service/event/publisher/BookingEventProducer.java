@@ -4,12 +4,18 @@ package in.choubeyshubham.booking_service.event.publisher;
 import in.choubeyshubham.booking_service.model.Booking;
 import in.choubeyshubham.booking_service.model.Passenger;
 import in.choubeyshubham.booking_service.model.Ticket;
+import in.choubeyshubham.dto.UserDTO;
+import in.choubeyshubham.event.BookingConfirmedEvent;
+import in.choubeyshubham.event.PassengerNotificationData;
+import in.choubeyshubham.event.PaymentCompletedEvent;
+import in.choubeyshubham.payload.response.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
@@ -83,7 +89,7 @@ public class BookingEventProducer {
         LocalDateTime arrTime = flight != null ? flight.getArrivalDateTime()   : null;
 
         AirportResponse dep    = flight != null ? flight.getDepartureAirport() : null;
-        CityResponse    depCity = dep != null ? dep.getCity() : null;
+        CityResponse depCity = dep != null ? dep.getCity() : null;
         String depCode         = dep != null ? dep.getIataCode()        : "N/A";
         String depName         = dep != null ? dep.getName()            : "N/A";
         String depCityName     = depCity != null ? depCity.getName()    : "N/A";
