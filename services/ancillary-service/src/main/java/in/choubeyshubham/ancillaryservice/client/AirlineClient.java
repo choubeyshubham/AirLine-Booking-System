@@ -3,6 +3,7 @@ package in.choubeyshubham.ancillaryservice.client;
 
 import in.choubeyshubham.payload.response.AircraftResponse;
 import in.choubeyshubham.payload.response.AirlineResponse;
+import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestHeader;

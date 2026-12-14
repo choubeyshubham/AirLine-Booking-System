@@ -1,6 +1,7 @@
 package in.choubeyshubham.ancillaryservice.integration.impl;
 
 
+import feign.FeignException;
 import in.choubeyshubham.ancillaryservice.client.AirlineClient;
 import in.choubeyshubham.ancillaryservice.integration.AirlineIntegrationService;
 import in.choubeyshubham.payload.response.AircraftResponse;
