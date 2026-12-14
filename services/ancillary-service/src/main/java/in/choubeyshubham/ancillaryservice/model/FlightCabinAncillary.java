@@ -3,32 +3,45 @@ package in.choubeyshubham.ancillaryservice.model;
 import jakarta.persistence.*;
 import lombok.*;
 
+
+
+@Entity
+@Table(name = "flight_cabin_ancillaries")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Entity
 public class FlightCabinAncillary {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    // Cross-service reference: Flight lives in flight-ops-service
+    @Column(name = "flight_id", nullable = false)
     private Long flightId;
 
-    @Column(nullable = false)
+    // Cross-service reference: CabinClass lives in seat-service
+    @Column(name = "cabin_class_id", nullable = false)
     private Long cabinClassId;
 
-    @ManyToOne
+    // Same bounded context: Ancillary lives in this service
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ancillary_id", nullable = false)
     private Ancillary ancillary;
 
-    private Boolean available;
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean available = true;
 
     private Integer maxQuantity;
 
     private Double price;
 
-    private Boolean includedInFare=false;
+    private String currency;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean includedInFare = false;
 }

@@ -6,10 +6,14 @@ import in.choubeyshubham.payload.response.MealResponse;
 public class MealMapper {
 
     public static MealResponse toResponse(Meal meal) {
-        if (meal == null) return null;
+        if (meal == null) {
+            return null;
+        }
 
         return MealResponse.builder()
                 .id(meal.getId())
+                .code(meal.getCode())
+
                 .name(meal.getName())
                 .mealType(meal.getMealType())
                 .dietaryRestriction(meal.getDietaryRestriction())
@@ -23,6 +27,5 @@ public class MealMapper {
                 .createdAt(meal.getCreatedAt())
                 .updatedAt(meal.getUpdatedAt())
                 .build();
-
     }
 }

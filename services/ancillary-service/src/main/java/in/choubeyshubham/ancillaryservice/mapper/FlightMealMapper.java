@@ -6,7 +6,9 @@ import in.choubeyshubham.payload.response.FlightMealResponse;
 public class FlightMealMapper {
 
     public static FlightMealResponse toResponse(FlightMeal flightMeal) {
-        if (flightMeal == null) return null;
+        if (flightMeal == null) {
+            return null;
+        }
 
         return FlightMealResponse.builder()
                 .id(flightMeal.getId())

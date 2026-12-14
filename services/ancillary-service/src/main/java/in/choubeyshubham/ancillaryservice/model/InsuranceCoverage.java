@@ -5,7 +5,10 @@ import in.choubeyshubham.enums.CoverageType;
 import jakarta.persistence.*;
 import lombok.*;
 
+
+
 @Entity
+@Table(name = "insurance_coverages")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -17,9 +20,12 @@ public class InsuranceCoverage {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
+    // Same bounded context: Ancillary lives in this service
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "ancillary_id", nullable = false)
     private Ancillary ancillary;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private CoverageType coverageType;
 
@@ -32,12 +38,21 @@ public class InsuranceCoverage {
     @Column(nullable = false)
     private Double coverageAmount;
 
+    @Column(length = 3)
+    @Builder.Default
+    private String currency = "INR";
+
+    @Builder.Default
+    private boolean isFlat = true;
+
+    @Column(length = 500)
+    private String claimCondition;
+
+    @Column(length = 100)
     private String emergencyContact;
 
-    private boolean isFlat = true;
-    private String claimCondition;
     private Integer displayOrder;
+
+    @Builder.Default
     private boolean active = true;
-
-
 }

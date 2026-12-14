@@ -3,6 +3,7 @@ package in.choubeyshubham.ancillaryservice.controller;
 
 import in.choubeyshubham.ancillaryservice.services.FlightCabinAncillaryService;
 import in.choubeyshubham.enums.AncillaryType;
+import in.choubeyshubham.exception.ResourceNotFoundException;
 import in.choubeyshubham.payload.request.FlightCabinAncillaryRequest;
 import in.choubeyshubham.payload.response.FlightCabinAncillaryResponse;
 import jakarta.validation.Valid;
@@ -14,61 +15,78 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 
-RestController
-@RequiredArgsConstructor
+
+
+@RestController
 @RequestMapping("/api/flight-cabin-ancillaries")
+@RequiredArgsConstructor
 public class FlightCabinAncillaryController {
 
     private final FlightCabinAncillaryService service;
 
     @PostMapping
-    public ResponseEntity<FlightCabinAncillaryResponse> createFlightCabinAncillary(
-            @Valid @RequestBody FlightCabinAncillaryRequest request) throws Exception {
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(service.create(request));
+    public ResponseEntity<FlightCabinAncillaryResponse> create(
+            @Valid @RequestBody FlightCabinAncillaryRequest request)
+            throws ResourceNotFoundException {
+        return ResponseEntity.ok(service.create(request));
     }
 
-    @GetMapping("/{id}")
+    @PostMapping("/bulk")
+    public ResponseEntity<List<FlightCabinAncillaryResponse>> bulkCreate(
+            @Valid @RequestBody List<FlightCabinAncillaryRequest> requests)
+            throws ResourceNotFoundException {
+        return ResponseEntity.ok(service.bulkCreate(requests));
+    }
+
+    @GetMapping("/{id:\\d+}")
     public ResponseEntity<FlightCabinAncillaryResponse> getById(@PathVariable Long id)
-            throws Exception {
+            throws ResourceNotFoundException {
         return ResponseEntity.ok(service.getById(id));
     }
 
-    @GetMapping("/flight/{flightId}/cabin/{cabinClassId}")
+    @GetMapping("/all")
+    public ResponseEntity<List<FlightCabinAncillaryResponse>> getAllByIds(
+            @RequestParam List<Long> Ids) {
+        return ResponseEntity.ok(service.getAllByIds(Ids));
+    }
+
+    @GetMapping("/flight/{flightId:\\d+}/cabin/{cabinClassId}")
     public ResponseEntity<List<FlightCabinAncillaryResponse>> getAllByFlightAndCabinClass(
             @PathVariable Long flightId,
             @PathVariable Long cabinClassId) {
-        return ResponseEntity.ok(service.getByFlightAndCabinClass(flightId, cabinClassId));
+        return ResponseEntity.ok(service.getAllByFlightAndCabinClass(flightId, cabinClassId));
     }
 
     @GetMapping("/flight/{flightId}/cabin/{cabinClassId}/type/{type}")
     public ResponseEntity<FlightCabinAncillaryResponse> getByFlightAndCabinClassAndType(
             @PathVariable Long flightId,
             @PathVariable Long cabinClassId,
-            @PathVariable AncillaryType type) throws Exception {
+            @PathVariable AncillaryType type) throws ResourceNotFoundException {
         return ResponseEntity.ok(
-                service.getByFlightIdAndCabinClassIdAndType(flightId, cabinClassId, type));
+                service.getByFlightIdAndCabinClassAndType(flightId, cabinClassId, type));
     }
 
     @GetMapping("/flight/{flightId}/cabin/{cabinClassId}/type/{type}/all")
     public ResponseEntity<?> getAllByFlightAndCabinClassAndType(
             @PathVariable Long flightId,
             @PathVariable Long cabinClassId,
-            @PathVariable AncillaryType type) throws Exception {
+            @PathVariable AncillaryType type) throws ResourceNotFoundException {
         return ResponseEntity.ok(
-                service.getAllByFlightIdAndCabinClassIdAndType(flightId, cabinClassId, type));
+                service.getAllByFlightIdAndCabinClassAndType(flightId, cabinClassId, type));
     }
 
-    @PutMapping("/{id}")
+
+
+    @PutMapping("/{id:\\d+}")
     public ResponseEntity<FlightCabinAncillaryResponse> update(
             @PathVariable Long id,
-            @RequestBody FlightCabinAncillaryRequest request)
-            throws Exception {
+            @Valid @RequestBody FlightCabinAncillaryRequest request)
+            throws ResourceNotFoundException {
         return ResponseEntity.ok(service.update(id, request));
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) throws Exception {
+    @DeleteMapping("/{id:\\d+}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }

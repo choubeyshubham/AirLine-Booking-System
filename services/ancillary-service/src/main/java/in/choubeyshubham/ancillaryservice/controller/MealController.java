@@ -2,6 +2,7 @@ package in.choubeyshubham.ancillaryservice.controller;
 
 
 import in.choubeyshubham.ancillaryservice.services.MealService;
+import in.choubeyshubham.exception.ResourceNotFoundException;
 import in.choubeyshubham.payload.request.MealRequest;
 import in.choubeyshubham.payload.response.MealResponse;
 import jakarta.validation.Valid;

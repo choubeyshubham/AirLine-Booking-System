@@ -6,3 +6,4 @@ public interface AirlineIntegrationService {
     Long getAirlineIdForUser(Long userId);
     AircraftResponse getAircraftById(Long aircraftId);
 }
+

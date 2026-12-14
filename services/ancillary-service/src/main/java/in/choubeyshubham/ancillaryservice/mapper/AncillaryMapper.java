@@ -6,25 +6,29 @@ import in.choubeyshubham.payload.response.InsuranceCoverageResponse;
 
 import java.util.List;
 
+
+
+
 public class AncillaryMapper {
 
     public static AncillaryResponse toResponse(
-            Ancillary ancillary,
-            List<InsuranceCoverageResponse> coverageResponsesList
-    ){
-        if(ancillary==null)return null;
+            Ancillary entity,
+            List<InsuranceCoverageResponse> coverageResponseList) {
+        if (entity == null) {
+            return null;
+        }
 
         return AncillaryResponse.builder()
-                .id(ancillary.getId())
-                .type(ancillary.getType())
-                .subType(ancillary.getSubType())
-                .rfisc(ancillary.getRfisc())
-                .name(ancillary.getName())
-                .description(ancillary.getDescription())
-                .metadata(ancillary.getMetadata())
-                .coverages(coverageResponsesList)
-                .displayOrder(ancillary.getDisplayOrder())
-                .airlineId(ancillary.getAirlineId())
+                .id(entity.getId())
+                .type(entity.getType())
+                .subType(entity.getSubType())
+                .rfisc(entity.getRfisc())
+                .name(entity.getName())
+                .description(entity.getDescription())
+                .metadata(entity.getMetadata())
+                .coverages(coverageResponseList)
+                .displayOrder(entity.getDisplayOrder())
+                .airlineId(entity.getAirlineId())
                 .build();
     }
 }

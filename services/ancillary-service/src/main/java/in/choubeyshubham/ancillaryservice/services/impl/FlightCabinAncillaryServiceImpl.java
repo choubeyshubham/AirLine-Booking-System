@@ -10,6 +10,7 @@ import in.choubeyshubham.ancillaryservice.repository.FlightCabinAncillaryReposit
 import in.choubeyshubham.ancillaryservice.repository.InsuranceCoverageRepository;
 import in.choubeyshubham.ancillaryservice.services.FlightCabinAncillaryService;
 import in.choubeyshubham.enums.AncillaryType;
+import in.choubeyshubham.exception.ResourceNotFoundException;
 import in.choubeyshubham.payload.request.FlightCabinAncillaryRequest;
 import in.choubeyshubham.payload.response.FlightCabinAncillaryResponse;
 import in.choubeyshubham.payload.response.InsuranceCoverageResponse;
@@ -23,111 +24,127 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class FlightCabinAncillaryServiceImpl implements FlightCabinAncillaryService {
 
-    private final FlightCabinAncillaryRepository flightCabinAncillaryRepository;
+    private final FlightCabinAncillaryRepository repository;
     private final AncillaryRepository ancillaryRepository;
     private final InsuranceCoverageRepository insuranceCoverageRepository;
 
-    @Override
-    public FlightCabinAncillaryResponse create(FlightCabinAncillaryRequest request) throws Exception {
-        Ancillary ancillary = ancillaryRepository.findById(request.getAncillaryId())
-                .orElseThrow(() -> new Exception("ancillary not found"));
+    private FlightCabinAncillaryResponse mapWithCoverages(
+            FlightCabinAncillary entity) {
+        List<InsuranceCoverage> coverages = insuranceCoverageRepository
+                .findByAncillary(entity.getAncillary());
+        List<InsuranceCoverageResponse> coverageResponses = coverages.stream()
+                .map(InsuranceCoverageMapper::toResponse)
+                .toList();
+        return FlightCabinAncillaryMapper.toResponse(entity, coverageResponses);
+    }
 
-        FlightCabinAncillary fCabinAncillary = FlightCabinAncillary.builder()
-                .flightId(request.getFlightId())
-                .cabinClassId(request.getCabinClassId())
+    @Override
+    public FlightCabinAncillaryResponse create(FlightCabinAncillaryRequest req)
+            throws ResourceNotFoundException {
+        Ancillary ancillary = ancillaryRepository.findById(req.getAncillaryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Ancillary not found"));
+
+        FlightCabinAncillary entity = FlightCabinAncillary.builder()
+                .flightId(req.getFlightId())
+                .cabinClassId(req.getCabinClassId())
                 .ancillary(ancillary)
-                .available(request.getAvailable())
-                .maxQuantity(request.getMaxQuantity())
-                .price(request.getPrice())
-                .includedInFare(request.getIncludedInFare())
+                .available(req.getAvailable())
+                .maxQuantity(req.getMaxQuantity())
+                .price(req.getPrice())
+                .currency(req.getCurrency())
+                .includedInFare(req.getIncludedInFare())
                 .build();
 
-        FlightCabinAncillary saved = flightCabinAncillaryRepository.save(fCabinAncillary);
-
-        return convertToResponse(saved);
+        return mapWithCoverages(repository.save(entity));
     }
 
     @Override
-    public FlightCabinAncillaryResponse getById(Long id) throws Exception {
-        FlightCabinAncillary flightCabinAncillary = flightCabinAncillaryRepository.findById(id)
-                .orElseThrow(() -> new Exception("flight cabin ancillary not found"));
-        return convertToResponse(flightCabinAncillary);
+    public List<FlightCabinAncillaryResponse> bulkCreate(List<FlightCabinAncillaryRequest> requests)
+            throws ResourceNotFoundException {
+        return requests.stream()
+                .map(req -> {
+                    try {
+                        return create(req);
+                    } catch (ResourceNotFoundException e) {
+                        throw new RuntimeException(e);
+                    }
+                })
+                .collect(Collectors.toList());
     }
 
     @Override
-    public List<FlightCabinAncillaryResponse> getByFlightAndCabinClass(Long flightId, Long cabinClassId) {
-        return flightCabinAncillaryRepository.findByFlightIdAndCabinClassId(
-                flightId, cabinClassId
-        ).stream().map(this::convertToResponse).collect(Collectors.toList());
+    public FlightCabinAncillaryResponse getById(Long id) throws ResourceNotFoundException {
+        FlightCabinAncillary entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("FlightCabinAncillary not found"));
+        return mapWithCoverages(entity);
+    }
+
+    @Override
+    public List<FlightCabinAncillaryResponse> getAllByFlightAndCabinClass(Long flightId, Long cabinClassId) {
+        return repository.findByFlightIdAndCabinClassId(flightId, cabinClassId).stream()
+                .map(this::mapWithCoverages)
+                .collect(Collectors.toList());
     }
 
     @Override
     public List<FlightCabinAncillaryResponse> getAllByIds(List<Long> ids) {
-        return flightCabinAncillaryRepository.findAllById(ids)
-                .stream()
-                .map(this::convertToResponse).collect(Collectors.toList());
-    }
-
-    @Override
-    public FlightCabinAncillaryResponse getByFlightIdAndCabinClassIdAndType(
-            Long flightId, Long cabinClassId,
-            AncillaryType type) {
-        FlightCabinAncillary flightCabinAncillary =
-                flightCabinAncillaryRepository.findByFlightIdAndCabinClassIdAndAncillary_Type(
-                        flightId, cabinClassId, type
-                );
-        return convertToResponse(flightCabinAncillary);
-    }
-
-    @Override
-    public List<FlightCabinAncillaryResponse> getAllByFlightIdAndCabinClassIdAndType(Long flightId, Long cabinClassId, AncillaryType type) {
-        return flightCabinAncillaryRepository.findAllByFlightIdAndCabinClassIdAndAncillary_Type(
-                flightId, cabinClassId, type
-        ).stream().map(
-                this::convertToResponse
+        List<FlightCabinAncillary> ancillaries = repository.findAllById(ids);
+        return ancillaries.stream().map(
+                this::mapWithCoverages
         ).collect(Collectors.toList());
     }
 
+
     @Override
-    public FlightCabinAncillaryResponse update(Long id, FlightCabinAncillaryRequest request) throws Exception {
-        FlightCabinAncillary flightCabinAncillary = flightCabinAncillaryRepository.findById(
-                id
-        ).orElseThrow(() -> new Exception("Flight cabin ancillary not found"));
-
-        flightCabinAncillary.setAvailable(request.getAvailable());
-        flightCabinAncillary.setMaxQuantity(request.getMaxQuantity());
-        flightCabinAncillary.setPrice(request.getPrice());
-        flightCabinAncillary.setIncludedInFare(request.getIncludedInFare());
-
-        FlightCabinAncillary saved = flightCabinAncillaryRepository.save(flightCabinAncillary);
-        return convertToResponse(saved);
+    public FlightCabinAncillaryResponse getByFlightIdAndCabinClassAndType(
+            Long flightId, Long cabinClassId, AncillaryType type) throws ResourceNotFoundException {
+        FlightCabinAncillary entity = repository
+                .findByFlightIdAndCabinClassIdAndAncillary_Type(flightId, cabinClassId, type)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "FlightCabinAncillary not found for type: " + type));
+        return mapWithCoverages(entity);
     }
 
     @Override
-    public void delete(Long id) throws Exception {
-        FlightCabinAncillary flightCabinAncillary = flightCabinAncillaryRepository.findById(
-                id
-        ).orElseThrow(() -> new Exception("Flight cabin ancillary not found"));
-        flightCabinAncillaryRepository.delete(flightCabinAncillary);
+    public List<FlightCabinAncillaryResponse> getAllByFlightIdAndCabinClassAndType(Long flightId, Long cabinClassId, AncillaryType type) throws ResourceNotFoundException {
+        List<FlightCabinAncillary> ancillaries=
+                repository.findAllByFlightIdAndCabinClassIdAndAncillary_Type(
+                        flightId, cabinClassId, type
+                );
+        return ancillaries.stream().map(
+                this::mapWithCoverages
+        ).collect(Collectors.toList());
+    }
+
+
+    @Override
+    public FlightCabinAncillaryResponse update(Long id, FlightCabinAncillaryRequest req)
+            throws ResourceNotFoundException {
+        FlightCabinAncillary entity = repository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("FlightCabinAncillary not found"));
+
+        entity.setAvailable(req.getAvailable());
+        entity.setMaxQuantity(req.getMaxQuantity());
+        entity.setPrice(req.getPrice());
+        entity.setCurrency(req.getCurrency());
+        entity.setIncludedInFare(req.getIncludedInFare());
+
+        return mapWithCoverages(repository.save(entity));
+    }
+
+    @Override
+    public void delete(Long id) {
+        repository.deleteById(id);
     }
 
     @Override
     public Double calculateAncillaryPrice(List<Long> ancillaryIds) {
-        List<FlightCabinAncillary> ancillaries = flightCabinAncillaryRepository.findAllById(ancillaryIds);
+        List<FlightCabinAncillary> ancillaries = repository.findAllById(ancillaryIds);
+
         double totalPrice = 0;
         for (FlightCabinAncillary ancillary : ancillaries) {
             totalPrice += ancillary.getPrice();
         }
         return totalPrice;
-    }
-
-    private FlightCabinAncillaryResponse convertToResponse(FlightCabinAncillary ancillary) {
-        List<InsuranceCoverage> coverages = insuranceCoverageRepository
-                .findByAncillaryId(ancillary.getId());
-        List<InsuranceCoverageResponse> coverageResponses = coverages.stream().map(
-                InsuranceCoverageMapper::toResponse
-        ).toList();
-
-        return FlightCabinAncillaryMapper.toResponse(ancillary, coverageResponses);
     }
 }
