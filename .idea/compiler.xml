@@ -18,8 +18,8 @@
         <module name="api-gateway" />
         <module name="seat-service" />
         <module name="ancillary-service" />
-        <module name="pricing-service" />
         <module name="service-registry" />
+        <module name="pricing-service" />
       </profile>
     </annotationProcessing>
   </component>

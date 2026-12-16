@@ -6,86 +6,50 @@
         <groupId>in.choubeyshubham</groupId>
         <artifactId>services</artifactId>
         <version>0.0.1-SNAPSHOT</version>
-        <relativePath>../pom.xml</relativePath>
     </parent>
+    <groupId>in.choubeyshubham.services</groupId>
     <artifactId>user-service</artifactId>
-    <name>user-service</name>
-    <description>user-service</description>
+    <name>User Service</name>
+    <description>Manages users, authentication, profiles, and roles for the airline system.</description>
 
-    <!--    <properties>-->
-    <!--        <java.version>17</java.version>-->
-    <!--    </properties>-->
+
     <dependencies>
-
-        <!-- Shared DTOs, enums, exceptions from common-lib -->
-        <dependency>
-            <groupId>in.choubeyshubham</groupId>
-            <artifactId>common-lib</artifactId>
-            <version>${project.version}</version>
-        </dependency>
-
-
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-jpa</artifactId>
-        </dependency>
+        <!--
+                    ========== SPRING BOOT STARTERS ==========
+                    Each "starter" is a bundle of related dependencies.
+                    e.g., spring-boot-starter-data-jpa includes Hibernate, Spring Data JPA, HikariCP.
+                    No version tags needed — managed by spring-boot-dependencies BOM in root.
+                -->
+        <!-- REST API support (embedded Tomcat, Jackson JSON, Spring MVC) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
         </dependency>
 
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-devtools</artifactId>
-            <scope>runtime</scope>
-            <optional>true</optional>
-        </dependency>
-        <dependency>
-            <groupId>com.mysql</groupId>
-            <artifactId>mysql-connector-j</artifactId>
-            <scope>runtime</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.projectlombok</groupId>
-            <artifactId>lombok</artifactId>
-            <optional>true</optional>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-data-jpa-test</artifactId>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-webmvc-test</artifactId>
-            <scope>test</scope>
-        </dependency>
+        <!-- Spring Security for password encoding and authentication -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-security</artifactId>
         </dependency>
+
+        <!-- Bean validation (@Valid, @NotBlank, @Email) -->
         <dependency>
-            <groupId>org.springframework.security</groupId>
-            <artifactId>spring-security-test</artifactId>
-            <scope>test</scope>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
-        <!-- JWT API -->
+        <!-- JJWT — generates JWT tokens for auth responses -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-api</artifactId>
             <version>0.12.6</version>
         </dependency>
-
-        <!-- JWT Implementation -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-impl</artifactId>
             <version>0.12.6</version>
             <scope>runtime</scope>
         </dependency>
-
-        <!-- JWT Jackson Serializer/Deserializer for JSON handling -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-jackson</artifactId>
@@ -93,58 +57,124 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- JPA/Hibernate for database access (entities, repositories, queries) -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
 
+        <!--
+            Actuator: Exposes health, metrics, and info endpoints.
+            /actuator/health → used by Eureka for health checks
+            /actuator/info   → service metadata
+            /actuator/metrics → Prometheus-compatible metrics
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+        </dependency>
+
+        <!--
+            ========== SPRING CLOUD ==========
+            These connect this service to the cloud infrastructure (Config + Eureka).
+        -->
+
+        <!--
+            Config Client: Fetches configuration from Config Server at startup.
+            Instead of hardcoding DB credentials in this service's application.yaml,
+            they're pulled from config-repo/user-service.yml via Config Server.
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-config</artifactId>
+        </dependency>
+
+        <!--
+            Eureka Client: Registers this service with Eureka Server.
+            Other services (like API Gateway) can then discover user-service
+            by name instead of hardcoding IP:port.
+        -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
+        </dependency>
+
+        <!--
+            ========== RUNTIME ONLY ==========
+            These are needed at runtime but not at compile time.
+        -->
+
+        <!-- MySQL JDBC driver — needed at runtime to connect to MySQL database -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!--
+            DevTools: Auto-restarts the app when code changes during development.
+            <optional>true</optional> prevents it from being included in production JARs.
+            <scope>runtime</scope> means it's not available at compile time (not needed there).
+        -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <!--
+            ========== TEST ==========
+        -->
+
+        <!-- Spring Boot Test: JUnit 5 + MockMvc + Spring test context + assertions -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <scope>annotationProcessor</scope>
+        </dependency>
+
+        <!--
+            NOTE: The previous POM had these test dependencies:
+              - spring-boot-starter-actuator-test
+              - spring-boot-starter-data-jpa-test
+              - spring-boot-starter-webmvc-test
+
+            spring-boot-starter-test already includes everything you need for testing
+            (JUnit 5, Mockito, MockMvc, AssertJ, Spring Test Context).
+            The individual *-test starters are for specialized module-specific testing.
+            You only need them when you're writing targeted slice tests:
+              @WebMvcTest  → for controller-only tests (already covered by starter-test)
+              @DataJpaTest → for repository-only tests (already covered by starter-test)
+            So spring-boot-starter-test alone is sufficient for most projects.
+        -->
     </dependencies>
+
 
     <build>
         <plugins>
+            <!--
+                Creates an executable Spring Boot JAR.
+                Version inherited from root's pluginManagement.
+            -->
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
-                <!--                <configuration>-->
-                <!--                    <excludes>-->
-                <!--                        <exclude>-->
-                <!--                            <groupId>org.projectlombok</groupId>-->
-                <!--                            <artifactId>lombok</artifactId>-->
-                <!--                        </exclude>-->
-                <!--                    </excludes>-->
-                <!--                </configuration>-->
             </plugin>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-compiler-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>default-compile</id>
-                        <phase>compile</phase>
-                        <goals>
-                            <goal>compile</goal>
-                        </goals>
-                        <!--                        <configuration>-->
-                        <!--                            <annotationProcessorPaths>-->
-                        <!--                                <path>-->
-                        <!--                                    <groupId>org.projectlombok</groupId>-->
-                        <!--                                    <artifactId>lombok</artifactId>-->
-                        <!--                                </path>-->
-                        <!--                            </annotationProcessorPaths>-->
-                        <!--                        </configuration>-->
-                    </execution>
-                    <execution>
-                        <id>default-testCompile</id>
-                        <phase>test-compile</phase>
-                        <goals>
-                            <goal>testCompile</goal>
-                        </goals>
-                        <!--                        <configuration>-->
-                        <!--                            <annotationProcessorPaths>-->
-                        <!--                                <path>-->
-                        <!--                                    <groupId>org.projectlombok</groupId>-->
-                        <!--                                    <artifactId>lombok</artifactId>-->
-                        <!--                                </path>-->
-                        <!--                            </annotationProcessorPaths>-->
-                        <!--                        </configuration>-->
-                    </execution>
-                </executions>
+                <groupId>com.google.cloud.tools</groupId>
+                <artifactId>jib-maven-plugin</artifactId>
+                <version>3.5.1</version>
+                <configuration>
+                    <to>
+                        <image>choubeyshubham/gds-user:1.0.0</image>
+                    </to>
+                </configuration>
             </plugin>
         </plugins>
     </build>

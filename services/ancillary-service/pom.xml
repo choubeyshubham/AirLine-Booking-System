@@ -18,7 +18,7 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.zosh</groupId>
+            <groupId>in.choubeyshubham</groupId>
             <artifactId>common-lib</artifactId>
             <version>${project.version}</version>
         </dependency>
