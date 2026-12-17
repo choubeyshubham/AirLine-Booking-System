@@ -40,9 +40,12 @@ public class SeatInstance {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
+    @Builder.Default
     private SeatAvailabilityStatus status = SeatAvailabilityStatus.AVAILABLE;
 
+    @Builder.Default
     private boolean isBooked = false;
+    @Builder.Default
     private boolean isAvailable = true;
 
     private String mealPreference;

@@ -10,11 +10,13 @@ public class AirlineClientFallback implements AirlineClient {
 
     @Override
     public AirlineResponse getAirlineByOwner(Long userId) {
-        return null;
+        throw new IllegalStateException(
+                "airline-core-service is unavailable: cannot fetch airline for user " + userId);
     }
 
     @Override
     public AircraftResponse getAircraftById(Long id) {
-        return null;
+        throw new IllegalStateException(
+                "airline-core-service is unavailable: cannot fetch aircraft " + id);
     }
 }

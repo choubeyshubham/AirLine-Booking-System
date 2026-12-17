@@ -21,7 +21,7 @@ spring:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
       properties:
-        spring.json.trusted.packages: in.choubeyshubham.common_lib.event
+        spring.json.trusted.packages: in.choubeyshubham.event
   cloud:
     openfeign:
       circuitbreaker:

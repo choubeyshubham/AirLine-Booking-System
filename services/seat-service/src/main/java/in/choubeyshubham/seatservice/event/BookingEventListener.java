@@ -25,22 +25,18 @@ public class BookingEventListener {
             return;
         }
 
+        // No per-seat try/catch: if any update fails, the exception propagates, the
+        // transaction rolls back, and Kafka redelivers the record. The update is
+        // idempotent (sets BOOKED), so reprocessing the whole batch is safe.
         for (Long seatInstanceId : event.getSeatInstanceIds()) {
-            try {
-                seatInstanceService.updateSeatInstanceStatus(
-                        seatInstanceId,
-                        SeatAvailabilityStatus.BOOKED
-                );
-                log.info(
-                        "Seat instance {} marked as BOOKED for booking {}",
-                        seatInstanceId, event.getBookingReference()
-                );
-            } catch (Exception e) {
-                log.error(
-                        "Failed to update seat instance {} for booking {}: {}",
-                        seatInstanceId, event.getBookingReference(), e.getMessage()
-                );
-            }
+            seatInstanceService.updateSeatInstanceStatus(
+                    seatInstanceId,
+                    SeatAvailabilityStatus.BOOKED
+            );
+            log.info(
+                    "Seat instance {} marked as BOOKED for booking {}",
+                    seatInstanceId, event.getBookingReference()
+            );
         }
     }
 }
