@@ -7,8 +7,8 @@
     <artifactId>Airline-Booking-System</artifactId>
     <version>0.0.1-SNAPSHOT</version>
     <packaging>pom</packaging>
-    <name>Airline-Booking-System</name>
-    <description>Airline-Booking-System</description>
+    <name>Airline System</name>
+    <description>Airline GDS Microservices Parent</description>
     <!--
           MODULES
           =======

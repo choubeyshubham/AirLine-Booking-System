@@ -1,5 +1,6 @@
 package in.choubeyshubham.userservice.config;
 
+
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -8,12 +9,16 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.util.*;
+import java.util.Collection;
+import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 public class JwtProvider {
 
-    private final SecretKey key = Keys.hmacShaKeyFor(JwtConstant.SECRET_KEY.getBytes());
+    private final SecretKey key = Keys.hmacShaKeyFor(
+            JwtConstant.SECRET_KEY.getBytes());
 
     public String generateToken(Authentication auth, Long userId) {
         Collection<? extends GrantedAuthority> authorities = auth.getAuthorities();
@@ -29,8 +34,7 @@ public class JwtProvider {
                 .compact();
     }
 
-    public String getEmailFromJwtToken(String jwt)
-    {
+    public String getEmailFromJwtToken(String jwt) {
         if (jwt.startsWith(JwtConstant.TOKEN_PREFIX)) {
             jwt = jwt.substring(JwtConstant.TOKEN_PREFIX.length());
         }
@@ -47,4 +51,3 @@ public class JwtProvider {
         return String.join(",", auths);
     }
 }
-

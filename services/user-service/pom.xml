@@ -2,6 +2,33 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
+
+    <!--
+    PARENT: services aggregator
+    ============================
+    Inheritance chain: root → services → THIS module
+
+    PREVIOUSLY this had:
+        <parent>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-parent</artifactId>
+        </parent>
+
+    That was WRONG because:
+    1. It disconnected user-service from your root POM entirely
+    2. None of your centralized versions/properties were inherited
+    3. It duplicated Spring Cloud BOM import that root already has
+    4. You'd have to maintain versions independently in every service
+
+    By pointing to "services" aggregator, we get the full chain:
+    root (versions + BOMs + pluginManagement) → services → user-service
+    Everything flows down automatically.
+
+    NOTE: We lose spring-boot-starter-parent's "magic" properties like
+    <java.version> auto-configuring the compiler. But our root POM already
+    handles that via pluginManagement with maven-compiler-plugin.
+-->
+
     <parent>
         <groupId>in.choubeyshubham</groupId>
         <artifactId>services</artifactId>
@@ -13,13 +40,30 @@
     <description>Manages users, authentication, profiles, and roles for the airline system.</description>
 
 
+    <!--
+        NO <properties> needed — java.version and spring.cloud.version
+        are inherited from root POM through the parent chain.
+
+        NO <dependencyManagement> needed — Spring Boot BOM and Spring Cloud BOM
+        are imported in root POM and inherited by all children.
+
+        This is the ENTIRE POINT of a multi-module project: define once, use everywhere.
+    -->
+
     <dependencies>
         <!--
-                    ========== SPRING BOOT STARTERS ==========
-                    Each "starter" is a bundle of related dependencies.
-                    e.g., spring-boot-starter-data-jpa includes Hibernate, Spring Data JPA, HikariCP.
-                    No version tags needed — managed by spring-boot-dependencies BOM in root.
-                -->
+            ========== SPRING BOOT STARTERS ==========
+            Each "starter" is a bundle of related dependencies.
+            e.g., spring-boot-starter-data-jpa includes Hibernate, Spring Data JPA, HikariCP.
+            No version tags needed — managed by spring-boot-dependencies BOM in root.
+        -->
+
+        <dependency>
+            <groupId>in.choubeyshubham</groupId>
+            <artifactId>common-lib</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <!-- REST API support (embedded Tomcat, Jackson JSON, Spring MVC) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -154,6 +198,9 @@
             So spring-boot-starter-test alone is sufficient for most projects.
         -->
     </dependencies>
+
+
+
 
 
     <build>

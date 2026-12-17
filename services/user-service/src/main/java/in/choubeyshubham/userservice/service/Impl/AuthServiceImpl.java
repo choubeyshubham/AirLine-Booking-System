@@ -1,8 +1,9 @@
 package in.choubeyshubham.userservice.service.Impl;
 
+
+import in.choubeyshubham.dto.UserDTO;
 import in.choubeyshubham.enums.UserRole;
 import in.choubeyshubham.exception.UserException;
-import in.choubeyshubham.dto.UserDTO;
 import in.choubeyshubham.payload.response.AuthResponse;
 import in.choubeyshubham.userservice.config.JwtProvider;
 import in.choubeyshubham.userservice.mapper.UserMapper;
@@ -18,9 +19,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
-
-
-
 
 @Service
 @RequiredArgsConstructor

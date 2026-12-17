@@ -1,9 +1,8 @@
 package in.choubeyshubham.userservice.controller;
 
 
-
-import in.choubeyshubham.exception.UserException;
 import in.choubeyshubham.dto.UserDTO;
+import in.choubeyshubham.exception.UserException;
 import in.choubeyshubham.payload.request.LoginRequest;
 import in.choubeyshubham.payload.response.AuthResponse;
 import in.choubeyshubham.userservice.service.AuthService;
