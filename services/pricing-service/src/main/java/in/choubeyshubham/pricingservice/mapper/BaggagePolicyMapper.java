@@ -8,10 +8,8 @@ import in.choubeyshubham.pricingservice.model.Fare;
 
 public class BaggagePolicyMapper {
 
-    public static BaggagePolicy toEntity(BaggagePolicyRequest request, Fare fare){
-
-        if (request==null)return null;
-
+    public static BaggagePolicy toEntity(BaggagePolicyRequest request, Fare fare) {
+        if (request == null) return null;
         return BaggagePolicy.builder()
                 .fare(fare)
                 .name(request.getName())
@@ -27,7 +25,6 @@ public class BaggagePolicyMapper {
                 .priorityBaggage(request.getPriorityBaggage() != null ? request.getPriorityBaggage() : false)
                 .extraBaggageAllowance(request.getExtraBaggageAllowance() != null ? request.getExtraBaggageAllowance() : false)
                 .build();
-
     }
 
     public static BaggagePolicyResponse toResponse(BaggagePolicy policy) {
@@ -69,5 +66,4 @@ public class BaggagePolicyMapper {
         if (request.getExtraBaggageAllowance() != null) existing.setExtraBaggageAllowance(request.getExtraBaggageAllowance());
 
     }
-
 }

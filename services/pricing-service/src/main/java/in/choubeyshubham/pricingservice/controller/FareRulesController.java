@@ -1,6 +1,5 @@
 package in.choubeyshubham.pricingservice.controller;
 
-
 import in.choubeyshubham.payload.request.FareRulesRequest;
 import in.choubeyshubham.payload.response.FareRulesResponse;
 import in.choubeyshubham.pricingservice.service.FareRulesService;
@@ -12,27 +11,22 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RestController
 @RequestMapping("/api/fare-rules")
 @RequiredArgsConstructor
-@RestController
-public class FareRuleController {
+public class FareRulesController {
 
     private final FareRulesService fareRulesService;
 
-
     @PostMapping
-    public ResponseEntity<FareRulesResponse> createFareRule(
-            @Valid @RequestBody FareRulesRequest request
-    ) throws Exception {
+    public ResponseEntity<FareRulesResponse> createFareRules(
+            @Valid @RequestBody FareRulesRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-
                 .body(fareRulesService.createFareRules(request));
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<FareRulesResponse> getFareRulesById(
-            @PathVariable Long id
-    ) throws Exception {
+    public ResponseEntity<FareRulesResponse> getFareRulesById(@PathVariable Long id) {
         return ResponseEntity.ok(fareRulesService.getFareRulesById(id));
     }
 
@@ -51,7 +45,7 @@ public class FareRuleController {
     @PutMapping("/{id}")
     public ResponseEntity<FareRulesResponse> updateFareRules(
             @PathVariable Long id,
-            @Valid @RequestBody FareRulesRequest request) throws Exception {
+            @Valid @RequestBody FareRulesRequest request) {
         return ResponseEntity.ok(fareRulesService.updateFareRules(id, request));
     }
 
@@ -61,4 +55,3 @@ public class FareRuleController {
         return ResponseEntity.noContent().build();
     }
 }
-

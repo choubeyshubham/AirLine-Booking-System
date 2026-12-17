@@ -4,25 +4,25 @@ package in.choubeyshubham.pricingservice.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.Instant;
 
+@Entity
+@Table(name = "baggage_policies")
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@Entity
-@EntityListeners(AuditingEntityListener.class)
+@EqualsAndHashCode(of = "id")
 public class BaggagePolicy {
+
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fare_id", nullable = false)
     @JsonIgnore
     private Fare fare;
 
@@ -31,28 +31,53 @@ public class BaggagePolicy {
 
     private String description;
 
+    // Cabin baggage
     private Double cabinBaggageMaxWeight;
-    private Integer cabinBaggagePieces=1;
-    private Double cabinBaggageWeightPerPiece;
-    private Integer cabinBaggageMaxDimension;
 
+    @Builder.Default
+    private Integer cabinBaggagePieces = 1;
+
+    private Double cabinBaggageWeightPerPiece;
+    private Double cabinBaggageMaxDimension;
+
+    // Check-in baggage
     private Double checkInBaggageMaxWeight;
-    private Integer checkInBaggagePieces=1;
+
+    @Builder.Default
+    private Integer checkInBaggagePieces = 1;
 
     private Double checkInBaggageWeightPerPiece;
 
+    @Builder.Default
     private Integer freeCheckedBagsAllowance = 0;
 
+    @Builder.Default
+    @Column(nullable = false)
     private Boolean priorityBaggage = false;
 
+    @Builder.Default
+    @Column(nullable = false)
     private Boolean extraBaggageAllowance = false;
 
+    // Cross-service ref: Airline
+    @Column(name = "airline_id")
     private Long airlineId;
 
-    @CreationTimestamp
+    // Audit
+    @Column(updatable = false, nullable = false)
     private Instant createdAt;
 
-    @UpdateTimestamp
+    @Column(nullable = false)
     private Instant updatedAt;
 
+    @PrePersist
+    public void preCreate() {
+        this.createdAt = Instant.now();
+        this.updatedAt = Instant.now();
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        this.updatedAt = Instant.now();
+    }
 }

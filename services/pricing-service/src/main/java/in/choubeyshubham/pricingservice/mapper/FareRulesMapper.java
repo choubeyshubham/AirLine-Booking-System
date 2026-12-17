@@ -6,11 +6,10 @@ import in.choubeyshubham.payload.response.FareRulesResponse;
 import in.choubeyshubham.pricingservice.model.Fare;
 import in.choubeyshubham.pricingservice.model.FareRules;
 
-public class FareRuleMapper {
+public class FareRulesMapper {
 
-    public static FareRules toEntity(FareRulesRequest request, Fare fare){
-        if(request == null)return null;
-
+    public static FareRules toEntity(FareRulesRequest request, Fare fare) {
+        if (request == null) return null;
         return FareRules.builder()
                 .ruleName(request.getRuleName())
                 .fare(fare)
@@ -20,9 +19,8 @@ public class FareRuleMapper {
                 .cancellationFee(request.getCancellationFee())
                 .refundDeadlineDays(request.getRefundDeadlineDays())
                 .changeDeadlineHours(request.getChangeDeadlineHours())
-                .isChangeable(request.getIsChangeable() != null && request.getIsChangeable())
+                .isChangeable(request.getIsChangeable() != null ? request.getIsChangeable() : false)
                 .build();
-
     }
 
     public static FareRulesResponse toResponse(FareRules fareRules) {

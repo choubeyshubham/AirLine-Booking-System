@@ -30,7 +30,7 @@ services:
       retries: 10
       start_period: 10s
     networks:
-      - zosh
+      - choubeyshubham
 
   # ========== AIRLINE CORE DB ==========
   airlinecoredb:
@@ -51,7 +51,7 @@ services:
       retries: 10
       start_period: 10s
     networks:
-      - zosh
+      - choubeyshubham
 
   # ========== FLIGHT OPS DB ==========
   flightopsdb:
@@ -72,7 +72,7 @@ services:
       retries: 10
       start_period: 10s
     networks:
-      - zosh
+      - choubeyshubham
 
   # ========== LOCATION DB ==========
   locationdb:
@@ -93,7 +93,7 @@ services:
       retries: 10
       start_period: 10s
     networks:
-      - zosh
+      - choubeyshubham
 
   # ========== SEAT DB ==========
   seatdb:
@@ -114,7 +114,7 @@ services:
       retries: 10
       start_period: 10s
     networks:
-      - zosh
+      - choubeyshubham
 
   # ========== PRICING DB ==========
   pricingdb:
@@ -135,7 +135,7 @@ services:
       retries: 10
       start_period: 10s
     networks:
-      - zosh
+      - choubeyshubham
 
   # ========== ANCILLARY DB ==========
   ancillarydb:
@@ -156,7 +156,7 @@ services:
       retries: 10
       start_period: 10s
     networks:
-      - zosh
+      - choubeyshubham
 
   # ========== BOOKING DB ==========
   bookingdb:
@@ -177,7 +177,7 @@ services:
       retries: 10
       start_period: 10s
     networks:
-      - zosh
+      - choubeyshubham
 
   # ========== PAYMENT DB ==========
   paymentdb:
@@ -198,7 +198,7 @@ services:
       retries: 10
       start_period: 10s
     networks:
-      - zosh
+      - choubeyshubham
 
 
   # ===========================================================================
@@ -220,7 +220,7 @@ services:
       retries: 5
       start_period: 5s
     networks:
-      - zosh
+      - choubeyshubham
 
   # ===========================================================================
   # KAFKA (KRaft Mode - No Zookeeper)
@@ -247,14 +247,14 @@ services:
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
       KAFKA_HEAP_OPTS: "-Xms256m -Xmx1g"
     networks:
-      - zosh
+      - choubeyshubham
 
   # ===========================================================================
   # CONFIG SERVER
   # ===========================================================================
 
   config-server:
-    image: "zoshilo/gds-config-server:1.0.0"
+    image: "choubeyshubham/gds-config-server:1.0.0"
     container_name: gds-config-server
     mem_limit: 512m
     mem_reservation: 256m
@@ -272,14 +272,14 @@ services:
       start_period: 10s
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
   # ===========================================================================
   # SERVICE REGISTRY (Eureka)
   # ===========================================================================
 
   service-registry:
-    image: "zoshilo/gds-service-registry:1.0.0"
+    image: "choubeyshubham/gds-service-registry:1.0.0"
     container_name: gds-eureka-server
     mem_limit: 512m
     mem_reservation: 256m
@@ -300,14 +300,14 @@ services:
       start_period: 15s
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
   # ===========================================================================
   # API GATEWAY - ONLY EXTERNALLY EXPOSED SERVICE
   # ===========================================================================
 
   api-gateway:
-    image: "zoshilo/gds-api-gateway:1.0.0"
+    image: "choubeyshubham/gds-api-gateway:1.0.0"
     container_name: gds-api-gateway
     mem_limit: 512m
     mem_reservation: 256m
@@ -330,14 +330,14 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m -XX:+UseG1GC"
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
   # ===========================================================================
   # BUSINESS SERVICES - ALL INTERNAL (NO PORTS EXPOSED)
   # ===========================================================================
 
   user-service:
-    image: "zoshilo/gds-user:1.0.0"
+    image: "choubeyshubham/gds-user:1.0.0"
     container_name: gds-user-service
     mem_limit: 512m
     mem_reservation: 256m
@@ -361,10 +361,10 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m -XX:+UseG1GC"
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
   airline-core-service:
-    image: "zoshilo/gds-airline:1.0.0"
+    image: "choubeyshubham/gds-airline:1.0.0"
     container_name: gds-airline-core-service
     mem_limit: 512m
     mem_reservation: 256m
@@ -392,10 +392,10 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m -XX:+UseG1GC"
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
   flight-ops-service:
-    image: "zoshilo/gds-flight:1.0.0"
+    image: "choubeyshubham/gds-flight:1.0.0"
     container_name: gds-flight-ops-service
     mem_limit: 512m
     mem_reservation: 256m
@@ -424,10 +424,10 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m -XX:+UseG1GC"
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
   location-service:
-    image: "zoshilo/gds-location:1.0.0"
+    image: "choubeyshubham/gds-location:1.0.0"
     container_name: gds-location-service
     mem_limit: 512m
     mem_reservation: 256m
@@ -455,10 +455,10 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m -XX:+UseG1GC"
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
   seat-service:
-    image: "zoshilo/gds-seat:1.0.0"
+    image: "choubeyshubham/gds-seat:1.0.0"
     container_name: gds-seat-service
     mem_limit: 512m
     mem_reservation: 256m
@@ -485,10 +485,10 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m -XX:+UseG1GC"
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
   pricing-service:
-    image: "zoshilo/gds-pricing:1.0.0"
+    image: "choubeyshubham/gds-pricing:1.0.0"
     container_name: gds-pricing-service
     mem_limit: 512m
     mem_reservation: 256m
@@ -516,10 +516,10 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m -XX:+UseG1GC"
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
   ancillary-service:
-    image: "zoshilo/gds-ancillary:1.0.0"
+    image: "choubeyshubham/gds-ancillary:1.0.0"
     container_name: gds-ancillary-service
     mem_limit: 512m
     mem_reservation: 256m
@@ -543,10 +543,10 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m -XX:+UseG1GC"
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
   booking-service:
-    image: "zoshilo/gds-booking:1.0.0"
+    image: "choubeyshubham/gds-booking:1.0.0"
     container_name: gds-booking-service
     mem_limit: 512m
     mem_reservation: 256m
@@ -570,10 +570,10 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m -XX:+UseG1GC"
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
   payment-service:
-    image: "zoshilo/gds-payment:1.0.0"
+    image: "choubeyshubham/gds-payment:1.0.0"
     container_name: gds-payment-service
     mem_limit: 512m
     mem_reservation: 256m
@@ -598,8 +598,8 @@ services:
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx384m -XX:+UseG1GC"
     restart: unless-stopped
     networks:
-      - zosh
+      - choubeyshubham
 
 networks:
-  zosh:
+  choubeyshubham:
     driver: bridge

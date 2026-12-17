@@ -8,17 +8,10 @@ import in.choubeyshubham.pricingservice.model.Fare;
 
 public class FareMapper {
 
-    public static Fare toEntity(FareRequest request){
-        if(request == null)return null;
+    public static Fare toEntity(FareRequest request) {
+        if (request == null) return null;
 
-        Double calculatedPrice=request.getCurrentPrice();
-        if(calculatedPrice == null){
-            calculatedPrice=request.getBaseFare()+
-                    request.getTaxesAndFees()+
-                    request.getAirlineFees();
-        }
-
-        SeatBenefits seatBenefits=SeatBenefits.builder()
+        SeatBenefits seatBenefits = SeatBenefits.builder()
                 .extraSeatSpace(bool(request.getExtraSeatSpace()))
                 .preferredSeatChoice(bool(request.getPreferredSeatChoice()))
                 .advanceSeatSelection(bool(request.getAdvanceSeatSelection()))
@@ -50,11 +43,19 @@ public class FareMapper {
                 .airportTransfer(bool(request.getAirportTransfer()))
                 .build();
 
+        Double calculatedPrice = request.getCurrentPrice();
+        if (calculatedPrice == null) {
+            calculatedPrice = request.getBaseFare()
+                    + (request.getTaxesAndFees() != null ? request.getTaxesAndFees() : 0.0)
+                    + (request.getAirlineFees() != null ? request.getAirlineFees() : 0.0);
+        }
+
         return Fare.builder()
                 .name(request.getName())
                 .rbdCode(request.getRbdCode())
                 .flightId(request.getFlightId())
                 .cabinClassId(request.getCabinClassId())
+
                 .baseFare(request.getBaseFare())
                 .taxesAndFees(request.getTaxesAndFees())
                 .airlineFees(request.getAirlineFees())
@@ -68,8 +69,8 @@ public class FareMapper {
                 .build();
     }
 
-    public static FareResponse toResponse(Fare fare){
-        if(fare == null)return null;
+    public static FareResponse toResponse(Fare fare) {
+        if (fare == null) return null;
         return FareResponse.builder()
                 .id(fare.getId())
                 .name(fare.getName())
@@ -83,41 +84,32 @@ public class FareMapper {
                 .currentPrice(fare.getCurrentPrice())
                 .totalPrice(fare.getTotalPrice())
                 .fareLabel(fare.getFareLabel())
-
                 .fareRulesId(fare.getFareRules() != null ? fare.getFareRules().getId() : null)
-
                 // Seat benefits
                 .extraSeatSpace(fare.getSeatBenefits() != null && fare.getSeatBenefits().getExtraSeatSpace())
                 .preferredSeatChoice(fare.getSeatBenefits() != null && fare.getSeatBenefits().getPreferredSeatChoice())
                 .advanceSeatSelection(fare.getSeatBenefits() != null && fare.getSeatBenefits().getAdvanceSeatSelection())
                 .guaranteedSeatTogether(fare.getSeatBenefits() != null && fare.getSeatBenefits().getGuaranteedSeatTogether())
-
                 // Boarding benefits
                 .priorityBoarding(fare.getBoardingBenefits() != null && fare.getBoardingBenefits().getPriorityBoarding())
                 .priorityCheckin(fare.getBoardingBenefits() != null && fare.getBoardingBenefits().getPriorityCheckin())
                 .fastTrackSecurity(fare.getBoardingBenefits() != null && fare.getBoardingBenefits().getFastTrackSecurity())
-
                 // In-flight benefits
                 .complimentaryMeals(fare.getInFlightBenefits() != null && fare.getInFlightBenefits().getComplimentaryMeals())
                 .premiumMealChoice(fare.getInFlightBenefits() != null && fare.getInFlightBenefits().getPremiumMealChoice())
                 .inFlightInternet(fare.getInFlightBenefits() != null && fare.getInFlightBenefits().getInFlightInternet())
                 .inFlightEntertainment(fare.getInFlightBenefits() != null && fare.getInFlightBenefits().getInFlightEntertainment())
                 .complimentaryBeverages(fare.getInFlightBenefits() != null && fare.getInFlightBenefits().getComplimentaryBeverages())
-
                 // Flexibility benefits
                 .freeDateChange(fare.getFlexibilityBenefits() != null && fare.getFlexibilityBenefits().getFreeDateChange())
                 .partialRefund(fare.getFlexibilityBenefits() != null && fare.getFlexibilityBenefits().getPartialRefund())
                 .fullRefund(fare.getFlexibilityBenefits() != null && fare.getFlexibilityBenefits().getFullRefund())
-
                 // Premium service benefits
                 .loungeAccess(fare.getPremiumServiceBenefits() != null && fare.getPremiumServiceBenefits().getLoungeAccess())
                 .airportTransfer(fare.getPremiumServiceBenefits() != null && fare.getPremiumServiceBenefits().getAirportTransfer())
-
                 // Nested responses
-
-                .fareRules(fare.getFareRules() != null ? FareRuleMapper.toResponse(fare.getFareRules()) : null)
-                .baggagePolicy(fare.getBaggagePolicy() != null ?
-                        BaggagePolicyMapper.toResponse(fare.getBaggagePolicy()) : null)
+                .fareRules(fare.getFareRules() != null ? FareRulesMapper.toResponse(fare.getFareRules()) : null)
+                .baggagePolicy(fare.getBaggagePolicy() != null ? BaggagePolicyMapper.toResponse(fare.getBaggagePolicy()) : null)
                 .createdAt(fare.getCreatedAt())
                 .updatedAt(fare.getUpdatedAt())
                 .build();
@@ -125,7 +117,6 @@ public class FareMapper {
 
     public static void updateEntity(FareRequest request, Fare existing) {
         if (request == null || existing == null) return;
-
         if (request.getName() != null) existing.setName(request.getName());
         if (request.getRbdCode() != null) existing.setRbdCode(request.getRbdCode());
         if (request.getFlightId() != null) existing.setFlightId(request.getFlightId());
@@ -166,7 +157,7 @@ public class FareMapper {
         if (request.getAirportTransfer() != null) psb.setAirportTransfer(request.getAirportTransfer());
     }
 
-    private static boolean bool(Boolean value){
+    private static boolean bool(Boolean value) {
         return value != null && value;
     }
 }

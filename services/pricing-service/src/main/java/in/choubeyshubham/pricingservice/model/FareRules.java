@@ -1,50 +1,67 @@
 package in.choubeyshubham.pricingservice.model;
 
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
-import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.Instant;
 
+@Entity
+@Table(name = "fare_rules")
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@Entity
-@EntityListeners(AuditingEntityListener.class)
+@EqualsAndHashCode(of = "id")
 public class FareRules {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     private String ruleName;
 
+    // Cross-service ref: Airline is in airline-core-service
+    @Column(name = "airline_id")
     private Long airlineId;
 
-    @OneToOne
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fare_id", nullable = false)
+    @JsonIgnore
     private Fare fare;
 
     private Boolean isRefundable;
 
+    @Column(name = "change_fee")
     private Double changeFee;
 
+    @Column(name = "cancellation_fee")
     private Double cancellationFee;
 
+    @Column(name = "refund_deadline_days")
     private Integer refundDeadlineDays;
 
+    @Column(name = "change_deadline_hours")
     private Integer changeDeadlineHours;
 
-    private Boolean isChangeable;
+    @Builder.Default
+    private Boolean isChangeable = false;
 
-    @CreationTimestamp
+    @Column(updatable = false)
     private Instant createdAt;
 
-    @UpdateTimestamp
     private Instant updatedAt;
 
+    @PrePersist
+    public void preCreate() {
+        this.createdAt = Instant.now();
+        this.updatedAt = Instant.now();
+    }
+
+    @PreUpdate
+    public void preUpdate() {
+        this.updatedAt = Instant.now();
+    }
 }

@@ -15,18 +15,25 @@ import java.util.List;
 @RequestMapping("/api/baggage-policies")
 @RequiredArgsConstructor
 public class BaggagePolicyController {
+
     private final BaggagePolicyService baggagePolicyService;
 
     @PostMapping
     public ResponseEntity<BaggagePolicyResponse> createBaggagePolicy(
-            @Valid @RequestBody BaggagePolicyRequest request) throws Exception {
+            @Valid @RequestBody BaggagePolicyRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(baggagePolicyService.createBaggagePolicy(request));
     }
 
+    @PostMapping("/bulk")
+    public ResponseEntity<List<BaggagePolicyResponse>> createBaggagePolicies(
+            @Valid @RequestBody List<BaggagePolicyRequest> requests) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(baggagePolicyService.createBaggagePolicies(requests));
+    }
+
     @GetMapping("/{id}")
-    public ResponseEntity<BaggagePolicyResponse> getBaggagePolicyById(
-            @PathVariable Long id) throws Exception {
+    public ResponseEntity<BaggagePolicyResponse> getBaggagePolicyById(@PathVariable Long id) {
         return ResponseEntity.ok(baggagePolicyService.getBaggagePolicyById(id));
     }
 
@@ -45,7 +52,7 @@ public class BaggagePolicyController {
     @PutMapping("/{id}")
     public ResponseEntity<BaggagePolicyResponse> updateBaggagePolicy(
             @PathVariable Long id,
-            @Valid @RequestBody BaggagePolicyRequest request) throws Exception {
+            @Valid @RequestBody BaggagePolicyRequest request) {
         return ResponseEntity.ok(baggagePolicyService.updateBaggagePolicy(id, request));
     }
 

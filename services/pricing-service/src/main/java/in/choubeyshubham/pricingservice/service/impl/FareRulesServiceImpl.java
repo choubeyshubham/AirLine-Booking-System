@@ -3,79 +3,86 @@ package in.choubeyshubham.pricingservice.service.impl;
 
 import in.choubeyshubham.payload.request.FareRulesRequest;
 import in.choubeyshubham.payload.response.FareRulesResponse;
-import in.choubeyshubham.pricingservice.mapper.FareRuleMapper;
+import in.choubeyshubham.pricingservice.mapper.FareRulesMapper;
 import in.choubeyshubham.pricingservice.model.Fare;
 import in.choubeyshubham.pricingservice.model.FareRules;
 import in.choubeyshubham.pricingservice.repository.FareRepository;
-import in.choubeyshubham.pricingservice.repository.FareRuleRepository;
+import in.choubeyshubham.pricingservice.repository.FareRulesRepository;
 import in.choubeyshubham.pricingservice.service.FareRulesService;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class FareRulesServiceImpl implements FareRulesService {
 
+    private final FareRulesRepository fareRulesRepository;
     private final FareRepository fareRepository;
-    private final FareRuleRepository fareRuleRepository;
 
     @Override
-    public FareRulesResponse createFareRules(FareRulesRequest request) throws Exception {
-        Fare fare=fareRepository.findById(request.getFareId())
-                .orElseThrow(()-> new Exception("Fare not found"));
+    public FareRulesResponse createFareRules(FareRulesRequest request) {
+        Fare fare = fareRepository.findById(request.getFareId())
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Fare not found with id: " + request.getFareId()));
 
-        if(fareRuleRepository.existsByFareId(fare.getId())){
-            throw new Exception("Fare already exists");
+        if (fareRulesRepository.existsByFareId(request.getFareId())) {
+            throw new IllegalArgumentException(
+                    "Fare rules already exist for fare id: " + request.getFareId());
         }
 
-        FareRules fareRules= FareRuleMapper.toEntity(request,fare);
-        FareRules savedFareRules= fareRuleRepository.save(fareRules);
-
-        return FareRuleMapper.toResponse(savedFareRules);
+        FareRules fareRules = FareRulesMapper.toEntity(request, fare);
+        FareRules saved = fareRulesRepository.save(fareRules);
+        return FareRulesMapper.toResponse(saved);
     }
 
     @Override
-    public FareRulesResponse getFareRulesById(Long id) throws Exception {
-        FareRules fareRules= fareRuleRepository.findById(id).orElseThrow(
-                ()-> new Exception("fare rule not found")
-        );
-        return FareRuleMapper.toResponse(fareRules);
+    @Transactional(readOnly = true)
+    public FareRulesResponse getFareRulesById(Long id) {
+        FareRules fareRules = fareRulesRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Fare rules not found with id: " + id));
+        return FareRulesMapper.toResponse(fareRules);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public FareRulesResponse getFareRulesByFareId(Long fareId) {
-        FareRules fareRules= fareRuleRepository.findByFareId(fareId);
-
-        return FareRuleMapper.toResponse(fareRules);
+        FareRules fareRules = fareRulesRepository.findByFareId(fareId)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Fare rules not found for fare id: " + fareId));
+        return FareRulesMapper.toResponse(fareRules);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<FareRulesResponse> getFareRulesByAirlineId(Long airlineId) {
-        return fareRuleRepository.findByAirlineId(airlineId).stream()
-                .map(FareRuleMapper::toResponse)
+        return fareRulesRepository.findByAirlineId(airlineId).stream()
+                .map(FareRulesMapper::toResponse)
                 .collect(Collectors.toList());
     }
 
     @Override
-    public FareRulesResponse updateFareRules(Long id, FareRulesRequest request) throws Exception {
+    public FareRulesResponse updateFareRules(Long id, FareRulesRequest request) {
+        FareRules existing = fareRulesRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Fare rules not found with id: " + id));
 
-        FareRules fareRules= fareRuleRepository.findById(id).orElseThrow(
-                ()-> new Exception("fare rule not found")
-        );
-        FareRuleMapper.updateEntity(request,fareRules);
-        FareRules savedFareRules= fareRuleRepository.save(fareRules);
-        return FareRuleMapper.toResponse(savedFareRules);
+        FareRulesMapper.updateEntity(request, existing);
+        FareRules saved = fareRulesRepository.save(existing);
+        return FareRulesMapper.toResponse(saved);
     }
 
     @Override
     public void deleteFareRules(Long id) {
-        FareRules fareRules = fareRuleRepository.findById(id)
+        FareRules fareRules = fareRulesRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Fare rules not found with id: " + id));
-        fareRuleRepository.delete(fareRules);
+        fareRulesRepository.delete(fareRules);
     }
 }
