@@ -8,86 +8,93 @@ import in.choubeyshubham.seatservice.mapper.CabinClassMapper;
 import in.choubeyshubham.seatservice.model.CabinClass;
 import in.choubeyshubham.seatservice.repository.CabinClassRepository;
 import in.choubeyshubham.seatservice.service.CabinClassService;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
-@RequiredArgsConstructor
 @Service
+@RequiredArgsConstructor
+@Transactional
 public class CabinClassServiceImpl implements CabinClassService {
 
     private final CabinClassRepository cabinClassRepository;
 
     @Override
-    public CabinClassResponse createCabinClass(CabinClassRequest request) throws Exception {
-
-        if(cabinClassRepository.existsByCodeAndAircraftId(
-                request.getCode(),
-                request.getAircraftId())
-        ){
-            throw new Exception("cabin class with code already exist");
+    public CabinClassResponse createCabinClass(CabinClassRequest request) {
+        if (cabinClassRepository.existsByCodeAndAircraftId(
+                request.getCode().toUpperCase(),
+                request.getAircraftId())) {
+            throw new IllegalArgumentException(
+                    "Cabin class with code '" + request.getCode() + "' already exists for this aircraft");
         }
-        CabinClass cabinClass= CabinClassMapper.toEntity(request);
-        CabinClass savedCabin=cabinClassRepository.save(cabinClass);
-
-        return CabinClassMapper.toResponse(savedCabin,cabinClass.getSeatMap());
+        CabinClass cabinClass = CabinClassMapper.toEntity(request);
+        cabinClass.setAircraftId(request.getAircraftId());
+        CabinClass saved = cabinClassRepository.save(cabinClass);
+        return CabinClassMapper.toResponse(saved, null);
     }
 
     @Override
-    public CabinClassResponse getCabinClassById(Long id) throws Exception {
-        CabinClass cabinClass=cabinClassRepository.findById(id).orElseThrow(
-                ()-> new Exception("cabin class not found with id")
-        );
-        return CabinClassMapper.toResponse(cabinClass,cabinClass.getSeatMap());
+    public List<CabinClassResponse> createCabinClasses(List<CabinClassRequest> requests) {
+        List<CabinClass> toSave = requests.stream()
+                .filter(req -> !cabinClassRepository.existsByCodeAndAircraftId(
+                        req.getCode().toUpperCase(), req.getAircraftId()))
+                .map(req -> {
+                    CabinClass cc = CabinClassMapper.toEntity(req);
+                    cc.setAircraftId(req.getAircraftId());
+                    return cc;
+                })
+                .collect(Collectors.toList());
+        return cabinClassRepository.saveAll(toSave).stream()
+                .map(cc -> CabinClassMapper.toResponse(cc, null))
+                .collect(Collectors.toList());
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public CabinClassResponse getCabinClassById(Long id) {
+        CabinClass cabinClass = cabinClassRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cabin class not found with id: " + id));
+        return CabinClassMapper.toResponse(cabinClass, cabinClass.getSeatMap());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<CabinClassResponse> getCabinClassesByAircraftId(Long aircraftId) {
-        return cabinClassRepository.findByAircraftId(aircraftId)
-                .stream()
-                .map(cc-> CabinClassMapper.toResponse(cc, cc.getSeatMap()))
+        return cabinClassRepository.findByAircraftId(aircraftId).stream()
+                .map(cc -> CabinClassMapper.toResponse(cc, cc.getSeatMap()))
                 .collect(Collectors.toList());
     }
 
     @Override
     public CabinClassResponse getByAircraftIdAndName(Long aircraftId, CabinClassType name) {
-        CabinClass cabinClass=cabinClassRepository
-                .findByAircraftIdAndName(aircraftId,name);
+        CabinClass cabinClass= cabinClassRepository.findByAircraftIdAndName(aircraftId,name);
         return CabinClassMapper.toResponse(cabinClass,null);
     }
 
     @Override
-    public CabinClassResponse updateCabinClass(Long id, CabinClassRequest cabinClassRequest) throws Exception {
-        CabinClass cabinClass=cabinClassRepository.findById(id).orElseThrow(
-                ()-> new Exception("cabin class not found with id")
-        );
-//        existing cabin code=> PEC
-//        request => BC
+    public CabinClassResponse updateCabinClass(Long id, CabinClassRequest request) {
+        CabinClass existing = cabinClassRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cabin class not found with id: " + id));
 
-//        existing cabin code => BC
-//        request => BC, business
-
-        if(cabinClassRepository.existsByCodeAndAircraftIdAndIdNot(
-                cabinClassRequest.getCode().toUpperCase(),
-                cabinClass.getAircraftId(),
-                cabinClass.getId()
-        )){
-            throw new Exception("cabin class with code already exist");
+        if (cabinClassRepository.existsByCodeAndAircraftIdAndIdNot(
+                request.getCode().toUpperCase(), existing.getAircraftId(), id)) {
+            throw new IllegalArgumentException(
+                    "Cabin class with code '" + request.getCode() + "' already exists for this aircraft");
         }
 
-
-        CabinClassMapper.updateEntity(cabinClassRequest,cabinClass);
-        CabinClass updated=cabinClassRepository.save(cabinClass);
-        return CabinClassMapper.toResponse(updated, updated.getSeatMap());
+        CabinClassMapper.updateEntity(request, existing);
+        CabinClass saved = cabinClassRepository.save(existing);
+        return CabinClassMapper.toResponse(saved, saved.getSeatMap());
     }
 
     @Override
-    public void deleteCabinClass(Long id) throws Exception {
-        CabinClass cabinClass=cabinClassRepository.findById(id).orElseThrow(
-                ()-> new Exception("cabin class not found with id")
-        );
+    public void deleteCabinClass(Long id) {
+        CabinClass cabinClass = cabinClassRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Cabin class not found with id: " + id));
         cabinClassRepository.delete(cabinClass);
     }
 }

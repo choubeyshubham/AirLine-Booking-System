@@ -3,48 +3,53 @@ package in.choubeyshubham.seatservice.model;
 
 import in.choubeyshubham.enums.CabinClassType;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Size;
 import lombok.*;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
-
 import java.time.Instant;
 
+@Entity
+@Table(name = "cabin_classes")
 @Getter
 @Setter
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Builder
-@Entity
 @EntityListeners(AuditingEntityListener.class)
 public class CabinClass {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.AUTO)
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private CabinClassType name;
 
-    @Column(nullable = false)
+    @Size(max = 5)
+    @Column(nullable = false, length = 5)
     private String code;
 
+    @Size(max = 255)
     private String description;
-
 
     @OneToOne(mappedBy = "cabinClass", cascade = CascadeType.ALL, orphanRemoval = true)
     private SeatMap seatMap;
 
-    @Column(nullable = false)
+    // Cross-service ref: Aircraft is in airline-core-service
+    @Column(name = "aircraft_id")
     private Long aircraftId;
 
     @Column(nullable = false)
-    private Integer displayOrder=0;
+    private Integer displayOrder = 0;
 
+    @Builder.Default
     @Column(nullable = false)
-    private Boolean isActive=true;
+    private Boolean isActive = true;
 
+    @Builder.Default
     @Column(nullable = false)
     private Boolean isBookable = true;
 
@@ -59,4 +64,5 @@ public class CabinClass {
     @LastModifiedDate
     @Column(nullable = false)
     private Instant updatedAt;
+
 }

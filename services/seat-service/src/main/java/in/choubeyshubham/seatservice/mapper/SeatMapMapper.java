@@ -13,7 +13,7 @@ import java.util.stream.Collectors;
 public class SeatMapMapper {
 
     public static SeatMap toEntity(SeatMapRequest request,
-                                   CabinClass cabinClass){
+                                   CabinClass cabinClass) {
         return SeatMap.builder()
                 .name(request.getName())
                 .totalRows(request.getTotalRows())
@@ -23,9 +23,7 @@ public class SeatMapMapper {
                 .build();
     }
 
-
-    public static void updateEntity(SeatMapRequest request,
-                                    SeatMap seatMap) {
+    public static void updateEntity(SeatMapRequest request, SeatMap seatMap) {
         seatMap.setName(request.getName());
         seatMap.setTotalRows(request.getTotalRows());
         seatMap.setLeftSeatsPerRow(request.getLeftSeatsPerRow());
@@ -33,7 +31,6 @@ public class SeatMapMapper {
     }
 
     public static SeatMapResponse toResponse(SeatMap seatMap) {
-        if(seatMap == null)return null;
         List<Seat> seats = seatMap.getSeats();
 
         int totalSeats = seats != null ? seats.size() : 0;
@@ -48,6 +45,12 @@ public class SeatMapMapper {
                 seat.getSeatType().name().contains("AISLE")).count() : 0;
         int middleSeats = seats != null ? (int) seats.stream().filter(seat ->
                 seat.getSeatType().name().contains("MIDDLE")).count() : 0;
+        int premiumSeats = seats != null ? (int) seats.stream().filter(seat ->
+                Boolean.TRUE.equals(seat.getHasExtraLegroom()) ||
+                        Boolean.TRUE.equals(seat.getIsEmergencyExit()) ||
+                        Boolean.TRUE.equals(seat.getHasExtraWidth())).count() : 0;
+        int emergencyExitSeats = seats != null ? (int) seats.stream().filter(seat ->
+                Boolean.TRUE.equals(seat.getIsEmergencyExit())).count() : 0;
 
         return SeatMapResponse.builder()
                 .id(seatMap.getId())
@@ -62,10 +65,13 @@ public class SeatMapMapper {
                 .totalSeats(totalSeats)
                 .availableSeats(availableSeats)
                 .occupiedSeats(totalSeats - availableSeats)
-                .seats(seats != null ? seats.stream().map(SeatMapper::toResponse).collect(Collectors.toList()) : null)
+                .seats(seats != null ? seats.stream().map(SeatMapper::toResponse)
+                        .collect(Collectors.toList()) : null)
                 .windowSeats(windowSeats)
                 .aisleSeats(aisleSeats)
                 .middleSeats(middleSeats)
+                .premiumSeats(premiumSeats)
+                .emergencyExitSeats(emergencyExitSeats)
                 .build();
     }
 

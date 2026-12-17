@@ -1,5 +1,7 @@
 package in.choubeyshubham.seatservice.mapper;
 
+
+import in.choubeyshubham.enums.CabinClassType;
 import in.choubeyshubham.payload.request.CabinClassRequest;
 import in.choubeyshubham.payload.response.CabinClassResponse;
 import in.choubeyshubham.seatservice.model.CabinClass;
@@ -8,16 +10,14 @@ import in.choubeyshubham.seatservice.model.SeatMap;
 public class CabinClassMapper {
 
     public static CabinClass toEntity(CabinClassRequest request) {
-        if(request == null) return null;
-
+        if (request == null) return null;
         return CabinClass.builder()
-                .name(request.getName())
+                .name(CabinClassType.valueOf(request.getName()))
                 .code(request.getCode().toUpperCase())
                 .description(request.getDescription())
-                .aircraftId(request.getAircraftId())
                 .displayOrder(request.getDisplayOrder() != null ? request.getDisplayOrder() : 0)
-                .isActive(request.getIsActive() == null || request.getIsActive())
-                .isBookable(request.getIsBookable() == null || request.getIsBookable())
+                .isActive(request.getIsActive() != null ? request.getIsActive() : true)
+                .isBookable(request.getIsBookable() != null ? request.getIsBookable() : true)
                 .typicalSeatPitch(request.getTypicalSeatPitch())
                 .typicalSeatWidth(request.getTypicalSeatWidth())
                 .seatType(request.getSeatType())
@@ -32,7 +32,6 @@ public class CabinClassMapper {
                 .code(cabinClass.getCode())
                 .description(cabinClass.getDescription())
                 .aircraftId(cabinClass.getAircraftId())
-
                 .seatMap(seatMap != null ? SeatMapMapper.toResponse(seatMap) : null)
                 .displayOrder(cabinClass.getDisplayOrder())
                 .isActive(cabinClass.getIsActive())
@@ -47,7 +46,7 @@ public class CabinClassMapper {
 
     public static void updateEntity(CabinClassRequest request, CabinClass existing) {
         if (request == null || existing == null) return;
-        if (request.getName() != null) existing.setName(request.getName());
+        if (request.getName() != null) existing.setName(CabinClassType.valueOf(request.getName()));
         if (request.getCode() != null) existing.setCode(request.getCode().toUpperCase());
         if (request.getDescription() != null) existing.setDescription(request.getDescription());
         if (request.getDisplayOrder() != null) existing.setDisplayOrder(request.getDisplayOrder());
@@ -58,4 +57,3 @@ public class CabinClassMapper {
         if (request.getSeatType() != null) existing.setSeatType(request.getSeatType());
     }
 }
-
