@@ -1,5 +1,6 @@
 package in.choubeyshubham.payment_service.service;
 
+
 import in.choubeyshubham.exception.PaymentException;
 import in.choubeyshubham.payload.request.PaymentInitiateRequest;
 import in.choubeyshubham.payload.request.PaymentVerifyRequest;
@@ -17,8 +18,10 @@ public interface PaymentService {
 
     PaymentDTO verifyPayment(PaymentVerifyRequest request) throws PaymentException;
 
+
     Page<PaymentDTO> getAllPayments(Pageable pageable);
 
-    Map<Long, PaymentDTO> getPaymentsByBookingIds(List<Long> bookingIds);
 
+
+    Map<Long, PaymentDTO> getPaymentsByBookingIds(List<Long> bookingIds);
 }

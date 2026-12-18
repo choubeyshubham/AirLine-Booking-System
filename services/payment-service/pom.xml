@@ -1,18 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
-	<modelVersion>4.0.0</modelVersion>
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
     <parent>
         <groupId>in.choubeyshubham</groupId>
         <artifactId>services</artifactId>
         <version>0.0.1-SNAPSHOT</version>
-        <relativePath>../pom.xml</relativePath>
+<!--        <relativePath>../pom.xml</relativePath>-->
     </parent>
+
+    <groupId>in.choubeyshubham.services</groupId>
     <artifactId>payment-service</artifactId>
 
     <name>payment-service</name>
     <description>Payment Service handles payment processing,
-        payment status tracking, and refunds for bookings.</description>
+        payment status tracking, and refunds for bookings.
+    </description>
+
+
     <properties>
         <spring-cloud.version>2025.1.0</spring-cloud.version>
     </properties>
@@ -121,7 +126,7 @@
                 <version>3.5.1</version>
                 <configuration>
                     <to>
-                        <image>zoshilo/gds-payment:1.0.0</image>
+                        <image>choubeyshubham/gds-payment:1.0.0</image>
                     </to>
                 </configuration>
             </plugin>

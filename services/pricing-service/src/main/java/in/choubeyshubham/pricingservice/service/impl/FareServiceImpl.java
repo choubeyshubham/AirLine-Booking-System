@@ -1,7 +1,6 @@
 package in.choubeyshubham.pricingservice.service.impl;
 
 
-
 import in.choubeyshubham.payload.request.FareRequest;
 import in.choubeyshubham.payload.response.FareResponse;
 import in.choubeyshubham.pricingservice.mapper.FareMapper;
@@ -23,7 +22,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import static java.rmi.server.LogStream.log;
 
 
 @Slf4j
@@ -108,10 +106,8 @@ public class FareServiceImpl implements FareService {
     }
 
     @Override
-    @Caching(evict = {
-            @CacheEvict(cacheNames = "fares", key = "#id"),
-            @CacheEvict(cacheNames = "faresByFlight", allEntries = true)
-    })
+    @Caching(evict = {@CacheEvict(cacheNames = "fares", key = "#id"),
+                      @CacheEvict(cacheNames = "faresByFlight", allEntries = true)})
     public FareResponse updateFare(Long id, FareRequest request) {
         Fare existing = fareRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Fare not found with id: " + id));
@@ -158,10 +154,9 @@ public class FareServiceImpl implements FareService {
 
         List<Fare> fares = fareRepository.findByFlightIdInAndCabinClassId(flightIds, cabinClassId);
 
-       log("fares: -----------: " + fares.size());
-
+        log.info("fares: -----------: {}", fares != null ? fares.size() : "null");
         // Group by flightId and keep only the cheapest fare per flight
-        Map<Long,FareResponse> result= fares.stream()
+        Map<Long, FareResponse> result = fares.stream()
                 .collect(Collectors.toMap(
                         Fare::getFlightId,
                         fare -> fare,
@@ -175,7 +170,7 @@ public class FareServiceImpl implements FareService {
                         Map.Entry::getKey,
                         e -> FareMapper.toResponse(e.getValue())
                 ));
-        log("result: -----------: lowest fare" + result);
+        log.info("result: -----------: lowest fare {}", result);
         return result;
     }
 

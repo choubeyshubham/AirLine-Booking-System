@@ -14,3 +14,4 @@ public interface UserClient {
     UserDTO getUserById(
             @PathVariable Long userId) throws UserException;
 }
+

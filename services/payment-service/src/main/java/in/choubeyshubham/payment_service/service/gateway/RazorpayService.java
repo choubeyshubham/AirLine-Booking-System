@@ -9,11 +9,13 @@ import in.choubeyshubham.exception.PaymentException;
 import in.choubeyshubham.payload.response.PaymentLinkResponse;
 import in.choubeyshubham.payment_service.model.Payment;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
 import org.json.JSONObject;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+
+import static java.rmi.server.LogStream.log;
 
 @Service
 @RequiredArgsConstructor
@@ -103,7 +105,7 @@ public class RazorpayService {
         if (!isConfigured()) throw new PaymentException("razorpay not configured. please setup api key and secret");
 
 
-        System.out.println("RAZORYPAY PAYMENT_ID: ------- " + paymentId);
+        log("RAZORYPAY PAYMENT_ID: ------- " + paymentId);
 
         try {
             RazorpayClient razorpay = new RazorpayClient(razorpayKeyId, razorpayKeySecret);

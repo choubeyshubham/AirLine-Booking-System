@@ -24,14 +24,13 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.Pageable;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
-import static java.rmi.server.LogStream.log;
 
 @Service
 @RequiredArgsConstructor
@@ -47,7 +46,7 @@ public class PaymentServiceImpl implements PaymentService {
     @Transactional
     public PaymentInitiateResponse initiatePayment(PaymentInitiateRequest request) throws PaymentException {
         try {
-            PaymentServiceImpl.log.info("Initiating payment for user: {} with gateway: {}",
+            log.info("Initiating payment for user: {} with gateway: {}",
                     request.getUserId(), request.getGateway());
 
             // Check if payment already exists for this booking
@@ -99,11 +98,11 @@ public class PaymentServiceImpl implements PaymentService {
                 // TODO: Integrate with Stripe gateway service
             }
 
-            PaymentServiceImpl.log.info("Payment initiated successfully with ID: {}", payment.getId());
+            log.info("Payment initiated successfully with ID: {}", payment.getId());
             return response;
 
         } catch (Exception e) {
-            PaymentServiceImpl.log.error("Error initiating payment: {}", e.getMessage(), e);
+            log.error("Error initiating payment: {}", e.getMessage(), e);
             throw new PaymentException("Failed to initiate payment: " + e.getMessage());
         }
     }
@@ -117,7 +116,7 @@ public class PaymentServiceImpl implements PaymentService {
         JSONObject paymentDetails = razorpayService
                 .fetchPaymentDetails(request.getRazorpayPaymentId());
 
-        log("gatway payment details: " + paymentDetails);
+        System.out.println("gatway payment details: " + paymentDetails);
 
 
         String status = paymentDetails.optString("status");
@@ -157,12 +156,12 @@ public class PaymentServiceImpl implements PaymentService {
 
             // Save payment first
             payment = paymentRepository.save(payment);
-            log("send payment event and payment status is : "+status);
+            System.out.println("send payment event and payment status is : "+status);
             paymentEventProducer.sendPaymentCompleted(payment);
         } else {
             payment.setStatus(PaymentStatus.FAILED);
             payment.setFailureReason("Payment verification failed");
-            PaymentServiceImpl.log.error("Payment verification failed: {}", payment.getId());
+            log.error("Payment verification failed: {}", payment.getId());
             payment = paymentRepository.save(payment);
 
             paymentEventProducer.sendPaymentFailed(payment);
