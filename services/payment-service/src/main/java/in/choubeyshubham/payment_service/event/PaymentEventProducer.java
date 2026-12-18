@@ -26,12 +26,20 @@ public class PaymentEventProducer {
                 .amount(payment.getAmount())
                 .transactionId(payment.getTransactionId())
                 .providerPaymentId(payment.getProviderPaymentId())
+                .paymentGateway(payment.getProvider() != null ? payment.getProvider().name() : null)
                 .paidAt(payment.getPaidAt())
                 .build();
 
-        kafkaTemplate.send("payment.completed", event);
-        log.info("Published PaymentCompletedEvent for payment ID: {}, booking ID: {}",
-                payment.getId(), payment.getBookingId());
+        String key = String.valueOf(payment.getBookingId());
+        kafkaTemplate.send("payment.completed", key, event).whenComplete((result, ex) -> {
+            if (ex != null) {
+                log.error("Failed to publish PaymentCompletedEvent for payment ID: {}, booking ID: {}",
+                        payment.getId(), payment.getBookingId(), ex);
+            } else {
+                log.info("Published PaymentCompletedEvent for payment ID: {}, booking ID: {}",
+                        payment.getId(), payment.getBookingId());
+            }
+        });
     }
 
     public void sendPaymentFailed(Payment payment) {
@@ -45,8 +53,15 @@ public class PaymentEventProducer {
                 .failedAt(LocalDateTime.now())
                 .build();
 
-        kafkaTemplate.send("payment.failed", event);
-        log.warn("Published PaymentFailedEvent for payment ID: {} - Reason: {}",
-                payment.getId(), payment.getFailureReason());
+        String key = String.valueOf(payment.getBookingId());
+        kafkaTemplate.send("payment.failed", key, event).whenComplete((result, ex) -> {
+            if (ex != null) {
+                log.error("Failed to publish PaymentFailedEvent for payment ID: {}, booking ID: {}",
+                        payment.getId(), payment.getBookingId(), ex);
+            } else {
+                log.warn("Published PaymentFailedEvent for payment ID: {} - Reason: {}",
+                        payment.getId(), payment.getFailureReason());
+            }
+        });
     }
 }

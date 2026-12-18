@@ -13,6 +13,9 @@ public class PaymentVerifyRequest {
     private String razorpayPaymentId;
     private String razorpayOrderId;
     private String razorpaySignature;
+    private String razorpayPaymentLinkId;
+    private String razorpayPaymentLinkReferenceId;
+    private String razorpayPaymentLinkStatus;
 
     // Stripe specific fields
     private String stripePaymentIntentId;

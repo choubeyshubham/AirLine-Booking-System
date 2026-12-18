@@ -19,5 +19,6 @@ public class PaymentCompletedEvent {
     private Double amount;
     private String transactionId;
     private String providerPaymentId;
+    private String paymentGateway;
     private LocalDateTime paidAt;
 }

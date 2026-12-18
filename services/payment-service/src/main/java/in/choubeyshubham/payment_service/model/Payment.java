@@ -37,6 +37,7 @@ public class Payment {
     private PaymentGateway provider;
 
     private String providerPaymentId;
+    private String providerOrderId;
     private String transactionId;
     private String method;
 

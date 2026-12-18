@@ -152,7 +152,7 @@ public class BookingEventProducer {
                 .currency("INR")
                 .transactionId(payment.getTransactionId())
                 .providerPaymentId(payment.getProviderPaymentId())
-                .paymentGateway("RAZORPAY")
+                .paymentGateway(payment.getPaymentGateway() != null ? payment.getPaymentGateway() : "RAZORPAY")
                 .paidAt(payment.getPaidAt())
                 // Fare breakdown
                 .fareName(fareName)
