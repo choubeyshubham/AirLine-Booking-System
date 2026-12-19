@@ -70,6 +70,9 @@ public class Airport {
     @Transient
     @com.fasterxml.jackson.annotation.JsonIgnore
     public String getDetailedName() {
+        if (name == null) {
+            return null;
+        }
         if (city != null && city.getCountryCode() != null) {
             return name.toUpperCase() + "/" + city.getCountryCode();
         }

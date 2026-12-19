@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,6 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/airports")
 @RequiredArgsConstructor
+@Validated
 public class AirportController {
 
     private final AirportService airportService;
@@ -30,9 +32,10 @@ public class AirportController {
 
     @PostMapping("/bulk")
     public ResponseEntity<List<AirportResponse>> createBulkAirports(
-            @Valid @RequestBody List<AirportRequest> requests)
-            throws AirportException, CityException {
-        return ResponseEntity.status(HttpStatus.CREATED).body(airportService.createBulkAirports(requests));
+            @RequestBody List<@Valid AirportRequest> requests) {
+        List<AirportResponse> created = airportService.createBulkAirports(requests);
+        HttpStatus status = created.isEmpty() ? HttpStatus.OK : HttpStatus.CREATED;
+        return ResponseEntity.status(status).body(created);
     }
 
     @GetMapping("/{id}")

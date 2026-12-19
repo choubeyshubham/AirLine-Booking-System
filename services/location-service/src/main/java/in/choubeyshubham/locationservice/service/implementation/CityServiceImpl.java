@@ -5,6 +5,7 @@ import in.choubeyshubham.exception.OperationNotPermittedException;
 import in.choubeyshubham.exception.ResourceNotFoundException;
 import in.choubeyshubham.locationservice.mapper.CityMapper;
 import in.choubeyshubham.locationservice.model.City;
+import in.choubeyshubham.locationservice.repository.AirportRepository;
 import in.choubeyshubham.locationservice.repository.CityRepository;
 import in.choubeyshubham.locationservice.service.CityService;
 import in.choubeyshubham.payload.request.CityRequest;
@@ -19,25 +20,30 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DateTimeException;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Slf4j
-@Transactional
+@Transactional(readOnly = true)
 public class CityServiceImpl implements CityService {
 
     private final CityRepository cityRepository;
+    private final AirportRepository airportRepository;
 
     // ---------- Core CRUD ----------
 
     @Override
+    @Transactional
     public CityResponse createCity(CityRequest request) throws OperationNotPermittedException {
         validateCityRequest(request);
 
-        if (cityRepository.existsByCityCode(request.getCityCode())) {
-            throw new OperationNotPermittedException("City with code " + request.getCityCode() + " already exists");
+        String cityCode = normalizeCode(request.getCityCode());
+        if (cityRepository.existsByCityCode(cityCode)) {
+            throw new OperationNotPermittedException("City with code " + cityCode + " already exists");
         }
 
         City city = CityMapper.toEntity(request);
@@ -48,20 +54,22 @@ public class CityServiceImpl implements CityService {
     }
 
     @Override
-    public List<CityResponse> createBulkCities(List<CityRequest> requests) throws OperationNotPermittedException {
+    @Transactional
+    public List<CityResponse> createBulkCities(List<CityRequest> requests) {
         List<CityResponse> createdCities = new ArrayList<>();
         List<String> skippedCodes = new ArrayList<>();
 
         for (CityRequest request : requests) {
+            String cityCode = normalizeCode(request.getCityCode());
             try {
                 validateCityRequest(request);
             } catch (IllegalArgumentException e) {
-                skippedCodes.add(request.getCityCode() + " (invalid: " + e.getMessage() + ")");
+                skippedCodes.add(cityCode + " (invalid: " + e.getMessage() + ")");
                 continue;
             }
 
-            if (cityRepository.existsByCityCode(request.getCityCode())) {
-                skippedCodes.add(request.getCityCode() + " (already exists)");
+            if (cityRepository.existsByCityCode(cityCode)) {
+                skippedCodes.add(cityCode + " (already exists)");
                 continue;
             }
 
@@ -88,19 +96,23 @@ public class CityServiceImpl implements CityService {
 
 
     @Override
+    @Transactional
     @Caching(evict = {
             @CacheEvict(cacheNames = "cities", key = "#id"),
-            @CacheEvict(cacheNames = "citiesByCode", allEntries = true)
+            @CacheEvict(cacheNames = "airports", allEntries = true),
+            @CacheEvict(cacheNames = "allAirports", allEntries = true),
+            @CacheEvict(cacheNames = "airportsByCity", allEntries = true)
     })
     public CityResponse updateCity(Long id, CityRequest request)
             throws ResourceNotFoundException, OperationNotPermittedException {
         City city = cityRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("City not found with id: " + id));
 
-        validateCityRequest(request, id);
+        validateCityRequest(request);
 
-        if (cityRepository.existsByCityCodeAndIdNot(request.getCityCode(), id)) {
-            throw new OperationNotPermittedException("City with code " + request.getCityCode() + " already exists");
+        String cityCode = normalizeCode(request.getCityCode());
+        if (cityRepository.existsByCityCodeAndIdNot(cityCode, id)) {
+            throw new OperationNotPermittedException("City with code " + cityCode + " already exists");
         }
 
         City updatedCity = cityRepository.save(CityMapper.updateEntity(city, request));
@@ -110,13 +122,20 @@ public class CityServiceImpl implements CityService {
     }
 
     @Override
+    @Transactional
     @Caching(evict = {
             @CacheEvict(cacheNames = "cities", key = "#id"),
-            @CacheEvict(cacheNames = "citiesByCode", allEntries = true)
+            @CacheEvict(cacheNames = "airports", allEntries = true),
+            @CacheEvict(cacheNames = "allAirports", allEntries = true),
+            @CacheEvict(cacheNames = "airportsByCity", allEntries = true)
     })
-    public void deleteCity(Long id) throws ResourceNotFoundException {
+    public void deleteCity(Long id) throws ResourceNotFoundException, OperationNotPermittedException {
         City city = cityRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("City not found with id: " + id));
+        if (airportRepository.existsByCityId(id)) {
+            throw new OperationNotPermittedException(
+                    "Cannot delete city with id " + id + " because airports reference it");
+        }
         cityRepository.delete(city);
         log.info("City deleted: {} ({})", city.getName(), city.getCityCode());
     }
@@ -136,7 +155,8 @@ public class CityServiceImpl implements CityService {
 
     @Override
     public Page<CityResponse> getCitiesByCountryCode(String countryCode, Pageable pageable) {
-        return cityRepository.findByCountryCodeIgnoreCase(countryCode, pageable).map(CityMapper::toResponse);
+        return cityRepository.findByCountryCodeIgnoreCase(normalizeCode(countryCode), pageable)
+                .map(CityMapper::toResponse);
     }
 
 
@@ -145,31 +165,39 @@ public class CityServiceImpl implements CityService {
 
     @Override
     public boolean cityExists(String cityCode) {
-        return cityRepository.existsByCityCode(cityCode);
+        String normalized = normalizeCode(cityCode);
+        return normalized != null && cityRepository.existsByCityCode(normalized);
     }
 
     @Override
     public boolean validateCityCode(String cityCode) {
-        return cityCode != null && cityCode.length() <= 10 && cityCode.matches("[A-Z0-9]{2,10}");
+        String normalized = normalizeCode(cityCode);
+        return normalized != null && normalized.length() <= 10 && normalized.matches("[A-Z0-9]{2,10}");
     }
 
     // ---------- Private Helpers ----------
 
     private void validateCityRequest(CityRequest request) {
-        validateCityRequest(request, null);
-    }
-
-    private void validateCityRequest(CityRequest request, Long excludeId) {
         if (!validateCityCode(request.getCityCode())) {
             throw new IllegalArgumentException("Invalid city code format. Must be 2-10 alphanumeric characters.");
         }
 
-        if (request.getCountryCode() == null || !request.getCountryCode().matches("[A-Z]{2,5}")) {
+        String countryCode = normalizeCode(request.getCountryCode());
+        if (countryCode == null || !countryCode.matches("[A-Z]{2,5}")) {
             throw new IllegalArgumentException("Country code must be 2-5 uppercase letters");
         }
 
-        if (request.getTimeZoneOffset() != null && !request.getTimeZoneOffset().matches("[+-]\\d{2}:\\d{2}")) {
-            throw new IllegalArgumentException("Time zone offset must be in format ±HH:MM");
+        String timeZoneOffset = request.getTimeZoneOffset() != null ? request.getTimeZoneOffset().trim() : null;
+        if (timeZoneOffset != null && !timeZoneOffset.isEmpty()) {
+            try {
+                ZoneOffset.of(timeZoneOffset);
+            } catch (DateTimeException e) {
+                throw new IllegalArgumentException("Time zone offset must be a valid UTC offset (e.g. Z or ±HH:MM)");
+            }
         }
+    }
+
+    private String normalizeCode(String value) {
+        return value != null ? value.trim().toUpperCase() : null;
     }
 }

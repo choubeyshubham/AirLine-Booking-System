@@ -7,10 +7,11 @@ import java.util.List;
 import java.util.Optional;
 
 
-
 public interface AirportRepository extends JpaRepository<Airport, Long> {
 
     Optional<Airport> findByIataCode(String iataCode);
 
     List<Airport> findByCityId(Long cityId);
+
+    boolean existsByCityId(Long cityId);
 }

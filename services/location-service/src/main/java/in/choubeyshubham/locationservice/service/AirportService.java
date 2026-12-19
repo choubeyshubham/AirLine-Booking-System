@@ -7,12 +7,11 @@ import in.choubeyshubham.payload.response.AirportResponse;
 
 import java.util.List;
 
-
 public interface AirportService {
 
     AirportResponse createAirport(AirportRequest request) throws AirportException, CityException;
-    List<AirportResponse> createBulkAirports(List<AirportRequest> requests) throws AirportException, CityException;
-    AirportResponse getAirportById(Long id);
+    List<AirportResponse> createBulkAirports(List<AirportRequest> requests);
+    AirportResponse getAirportById(Long id) throws AirportException;
 
     List<AirportResponse> getAllAirports();
     AirportResponse updateAirport(Long id, AirportRequest request) throws AirportException, CityException;

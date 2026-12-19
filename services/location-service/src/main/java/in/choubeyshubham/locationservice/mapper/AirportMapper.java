@@ -4,15 +4,14 @@ import in.choubeyshubham.locationservice.model.Airport;
 import in.choubeyshubham.payload.request.AirportRequest;
 import in.choubeyshubham.payload.response.AirportResponse;
 
-
 public class AirportMapper {
 
     public static Airport toEntity(AirportRequest request) {
         if (request == null) return null;
 
         return Airport.builder()
-                .iataCode(request.getIataCode())
-                .name(request.getName())
+                .iataCode(normalizeCode(request.getIataCode()))
+                .name(trimToNull(request.getName()))
                 .timeZoneId(request.getTimeZone() != null ? request.getTimeZone().getId() : null)
                 .address(request.getAddress())
                 .geoCode(request.getGeoCode())
@@ -39,10 +38,10 @@ public class AirportMapper {
         if (request == null || existingAirport == null) return;
 
         if (request.getIataCode() != null) {
-            existingAirport.setIataCode(request.getIataCode());
+            existingAirport.setIataCode(normalizeCode(request.getIataCode()));
         }
         if (request.getName() != null) {
-            existingAirport.setName(request.getName());
+            existingAirport.setName(trimToNull(request.getName()));
         }
         if (request.getTimeZone() != null) {
             existingAirport.setTimeZone(request.getTimeZone());
@@ -53,5 +52,13 @@ public class AirportMapper {
         if (request.getGeoCode() != null) {
             existingAirport.setGeoCode(request.getGeoCode());
         }
+    }
+
+    private static String normalizeCode(String value) {
+        return value != null ? value.trim().toUpperCase() : null;
+    }
+
+    private static String trimToNull(String value) {
+        return value != null ? value.trim() : null;
     }
 }

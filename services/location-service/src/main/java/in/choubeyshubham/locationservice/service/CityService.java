@@ -14,11 +14,11 @@ public interface CityService {
 
     // ---------- Core CRUD ----------
     CityResponse createCity(CityRequest request) throws OperationNotPermittedException;
-    List<CityResponse> createBulkCities(List<CityRequest> requests) throws OperationNotPermittedException;
+    List<CityResponse> createBulkCities(List<CityRequest> requests);
     CityResponse getCityById(Long id) throws ResourceNotFoundException;
 
     CityResponse updateCity(Long id, CityRequest request) throws ResourceNotFoundException, OperationNotPermittedException;
-    void deleteCity(Long id) throws ResourceNotFoundException;
+    void deleteCity(Long id) throws ResourceNotFoundException, OperationNotPermittedException;
     Page<CityResponse> getAllCities(Pageable pageable);
 
     // ---------- Search & Query ----------

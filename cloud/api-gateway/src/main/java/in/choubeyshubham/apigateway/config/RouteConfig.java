@@ -44,7 +44,11 @@ public class RouteConfig {
     public RouterFunction<ServerResponse> adminLocationServiceRoutes() {
         return GatewayRouterFunctions.route("admin-location-routes")
                 .route(RequestPredicates.POST("/api/cities/**"), HandlerFunctions.http())
+                .route(RequestPredicates.PUT("/api/cities/**"), HandlerFunctions.http())
+                .route(RequestPredicates.DELETE("/api/cities/**"), HandlerFunctions.http())
                 .route(RequestPredicates.POST("/api/airports/**"), HandlerFunctions.http())
+                .route(RequestPredicates.PUT("/api/airports/**"), HandlerFunctions.http())
+                .route(RequestPredicates.DELETE("/api/airports/**"), HandlerFunctions.http())
                 .filter(LoadBalancerFilterFunctions.lb("location-service"))
 //                .filter(CircuitBreakerFilterFunctions.circuitBreaker("location-service-cb", URI.create("forward:/fallback")))
                 .before(this::jwtAuthFilter)

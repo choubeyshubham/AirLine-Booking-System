@@ -9,22 +9,27 @@ import in.choubeyshubham.payload.response.ApiResponse;
 import in.choubeyshubham.payload.response.CityResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/api/cities")
 @RequiredArgsConstructor
-@Slf4j
-public class    CityController {
+@Validated
+public class CityController {
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id", "name", "cityCode", "countryCode", "countryName", "regionCode", "timeZoneId"
+    );
 
     private final CityService cityService;
 
@@ -40,10 +45,10 @@ public class    CityController {
 
     @PostMapping("/bulk")
     public ResponseEntity<List<CityResponse>> createBulkCities(
-            @Valid @RequestBody List<CityRequest> requests)
-            throws OperationNotPermittedException {
+            @RequestBody List<@Valid CityRequest> requests) {
         List<CityResponse> responses = cityService.createBulkCities(requests);
-        return ResponseEntity.status(HttpStatus.CREATED).body(responses);
+        HttpStatus status = responses.isEmpty() ? HttpStatus.OK : HttpStatus.CREATED;
+        return ResponseEntity.status(status).body(responses);
     }
 
     // ---------- READ ----------
@@ -61,6 +66,9 @@ public class    CityController {
             @RequestParam(defaultValue = "name") String sortBy,
             @RequestParam(defaultValue = "asc") String sortDirection) {
 
+        if (!ALLOWED_SORT_FIELDS.contains(sortBy)) {
+            throw new IllegalArgumentException("Invalid sort field: " + sortBy);
+        }
         Sort sort = Sort.by(Sort.Direction.fromString(sortDirection), sortBy);
         Pageable pageable = PageRequest.of(page, size, sort);
         return ResponseEntity.ok(cityService.getAllCities(pageable));
@@ -80,7 +88,7 @@ public class    CityController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<ApiResponse> deleteCity(@PathVariable Long id)
-            throws ResourceNotFoundException {
+            throws ResourceNotFoundException, OperationNotPermittedException {
         cityService.deleteCity(id);
         return ResponseEntity.ok(new ApiResponse("City deleted successfully"));
     }
@@ -104,13 +112,13 @@ public class    CityController {
             @RequestParam(defaultValue = "20") int size) {
 
         Pageable pageable = PageRequest.of(page, size);
-        return ResponseEntity.ok(cityService.getCitiesByCountryCode(countryCode.toUpperCase(), pageable));
+        return ResponseEntity.ok(cityService.getCitiesByCountryCode(countryCode.trim().toUpperCase(), pageable));
     }
 
     // ---------- VALIDATION ----------
 
     @GetMapping("/exists/{cityCode}")
     public ResponseEntity<Boolean> checkCityExists(@PathVariable String cityCode) {
-        return ResponseEntity.ok(cityService.cityExists(cityCode.toUpperCase()));
+        return ResponseEntity.ok(cityService.cityExists(cityCode.trim().toUpperCase()));
     }
 }
