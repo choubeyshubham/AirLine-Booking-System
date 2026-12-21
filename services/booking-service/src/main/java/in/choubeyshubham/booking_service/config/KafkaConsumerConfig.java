@@ -36,7 +36,7 @@ public class KafkaConsumerConfig {
         config.put(JacksonJsonDeserializer.TRUSTED_PACKAGES, "in.choubeyshubham.event");
         return new DefaultKafkaConsumerFactory<>(config);
     }
-
+//
     @Bean
     public ConcurrentKafkaListenerContainerFactory<String, Object> kafkaListenerContainerFactory() {
         ConcurrentKafkaListenerContainerFactory<String, Object> factory =
