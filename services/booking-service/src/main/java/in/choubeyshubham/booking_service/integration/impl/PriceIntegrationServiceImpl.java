@@ -1,6 +1,7 @@
 package in.choubeyshubham.booking_service.integration.impl;
 
 
+import in.choubeyshubham.booking_service.clients.PricingClient;
 import in.choubeyshubham.booking_service.integration.PricingIntegrationService;
 import in.choubeyshubham.payload.response.FareResponse;
 import lombok.RequiredArgsConstructor;

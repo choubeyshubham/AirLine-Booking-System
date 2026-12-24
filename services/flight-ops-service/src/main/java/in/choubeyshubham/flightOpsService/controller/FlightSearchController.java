@@ -2,6 +2,7 @@ package in.choubeyshubham.flightOpsService.controller;
 
 
 import in.choubeyshubham.enums.CabinClassType;
+import in.choubeyshubham.flightOpsService.service.FlightSearchService;
 import in.choubeyshubham.payload.request.FlightSearchRequest;
 import in.choubeyshubham.payload.response.FlightInstanceResponse;
 import lombok.RequiredArgsConstructor;

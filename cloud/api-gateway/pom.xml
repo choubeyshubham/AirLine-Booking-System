@@ -115,7 +115,7 @@
                 <version>3.5.1</version>
                 <configuration>
                     <to>
-                        <image>zoshilo/gds-api-gateway:1.0.0</image>
+                        <image>choubeyshubham/gds-api-gateway:1.0.0</image>
                     </to>
                 </configuration>
             </plugin>

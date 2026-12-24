@@ -6,7 +6,7 @@ import in.choubeyshubham.booking_service.model.Ticket;
 import in.choubeyshubham.booking_service.service.TicketService;
 import in.choubeyshubham.payload.response.TicketResponse;
 import lombok.RequiredArgsConstructor;
-import org.apache.kafka.common.errors.ResourceNotFoundException;
+import in.choubeyshubham.exception.ResourceNotFoundException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 

@@ -41,8 +41,8 @@ resilience4j:
           - java.util.concurrent.TimeoutException
           - feign.FeignException
         ignore-exceptions:
-          - in.choubeyshubham.common_lib.exception.UserException
-          - in.choubeyshubham.common_lib.exception.AirportException
+          - in.choubeyshubham.exception.UserException
+          - in.choubeyshubham.exception.AirportException
     instances:
       AncillaryClient:
         base-config: default
