@@ -27,8 +27,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: ${MAIL_USERNAME:your email}
-    password: ${MAIL_APP_PASSWORD:your gmail app password}
+    username: ${MAIL_USERNAME:shubhamchoubey96@gmail.com}
+    password: ${MAIL_APP_PASSWORD:zdtp gmsv siwx rjtu}
     properties:
       mail:
         smtp:
@@ -68,10 +68,10 @@ twilio:
 
 # ── Notification Settings ──────────────────────────────────────────────────────
 notification:
-  from-email: ${MAIL_FROM:codewithzosh@gmail.com}
-  from-name: "ZoshAir Notifications"
-  support-email: codewithzosh@gmail.co
-  support-phone: "1800-XXX-XXXX"
+  from-email: ${MAIL_FROM:shubhamchoubey96@gmail.com}
+  from-name: "ChoubeyShubhamAir Notifications"
+  support-email: shubhamchoubey96@gmail.com
+  support-phone: "+91 8882604348"
   checkin-url: localhost:5173
   manage-booking-url: localhost:5173
 # ── Actuator ───────────────────────────────────────────────────────────────────
