@@ -11,6 +11,7 @@
         <module name="location-service" />
         <module name="common-lib" />
         <module name="user-service" />
+        <module name="notification-service" />
         <module name="core" />
         <module name="config-server" />
         <module name="payment-service" />
@@ -21,15 +22,6 @@
         <module name="ancillary-service" />
         <module name="service-registry" />
         <module name="pricing-service" />
-      </profile>
-      <profile name="Annotation profile for notification-service" enabled="true">
-        <sourceOutputDir name="target/generated-sources/annotations" />
-        <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
-        <outputRelativeToContentRoot value="true" />
-        <processorPath useClasspath="false">
-          <entry name="$MAVEN_REPOSITORY$/org/projectlombok/lombok/1.18.48/lombok-1.18.48.jar" />
-        </processorPath>
-        <module name="notification-service" />
       </profile>
     </annotationProcessing>
   </component>
