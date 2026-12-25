@@ -12,23 +12,23 @@ spring:
 
   # ── Kafka Consumer ──────────────────────────────────────────────────────────
   kafka:
-    bootstrap-servers: localhost:9092
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
-      group-id: notification-service-group
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:notification-service-group}
       auto-offset-reset: earliest
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
       properties:
-        spring.json.trusted.packages: "in.choubeyshubham.common_lib.event"
+        spring.json.trusted.packages: "in.choubeyshubham.event"
         spring.json.use.type.headers: false
         spring.json.value.default.type: in.choubeyshubham.event.BookingConfirmedEvent
 
   # ── Email (Gmail SMTP) ──────────────────────────────────────────────────────
   mail:
-    host: smtp.gmail.com
-    port: 587
-    username: ${MAIL_USERNAME:shubhamchoubey96@gmail.com}
-    password: ${MAIL_APP_PASSWORD:zdtp gmsv siwx rjtu}
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_APP_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -50,7 +50,7 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
     fetch-registry: true
     register-with-eureka: true
   instance:
@@ -68,12 +68,17 @@ twilio:
 
 # ── Notification Settings ──────────────────────────────────────────────────────
 notification:
-  from-email: ${MAIL_FROM:shubhamchoubey96@gmail.com}
-  from-name: "ChoubeyShubhamAir Notifications"
-  support-email: shubhamchoubey96@gmail.com
-  support-phone: "+91 8882604348"
-  checkin-url: localhost:5173
-  manage-booking-url: localhost:5173
+  brand-name: ${NOTIFICATION_BRAND_NAME:Choubey Shubham Air}
+  brand-tagline: ${NOTIFICATION_BRAND_TAGLINE:Fly Elevated. Fly Choubey Shubham Air.}
+  from-email: ${MAIL_FROM:}
+  from-name: ${NOTIFICATION_FROM_NAME:Choubey Shubham Air Notifications}
+  support-email: ${NOTIFICATION_SUPPORT_EMAIL:shubhamchoubey96@gmail.com}
+  support-phone: ${NOTIFICATION_SUPPORT_PHONE:+91 8882604348}
+  default-currency: ${NOTIFICATION_DEFAULT_CURRENCY:INR}
+  checkin-url: ${NOTIFICATION_CHECKIN_URL:http://localhost:5173/check-in}
+  manage-booking-url: ${NOTIFICATION_MANAGE_BOOKING_URL:http://localhost:5173/manage-booking}
+  faq-url: ${NOTIFICATION_FAQ_URL:http://localhost:5173/faq}
+  logo-path: ${NOTIFICATION_LOGO_PATH:static/images/choubey-shubham-air-logo.png}
 # ── Actuator ───────────────────────────────────────────────────────────────────
 info:
   app:

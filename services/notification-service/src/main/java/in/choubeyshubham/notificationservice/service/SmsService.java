@@ -1,14 +1,13 @@
 package in.choubeyshubham.notificationservice.service;
 
-
 import com.twilio.Twilio;
 import com.twilio.rest.api.v2010.account.Message;
 import com.twilio.type.PhoneNumber;
 import in.choubeyshubham.event.BookingConfirmedEvent;
 import jakarta.annotation.PostConstruct;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
 
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -28,6 +27,15 @@ public class SmsService {
 
     @Value("${twilio.enabled:false}")
     private boolean enabled;
+
+    @Value("${notification.brand-name}")
+    private String brandName;
+
+    @Value("${notification.support-email}")
+    private String supportEmail;
+
+    @Value("${notification.default-currency}")
+    private String defaultCurrency;
 
     private static final DateTimeFormatter SMS_DT_FMT =
             DateTimeFormatter.ofPattern("dd MMM HH:mm", Locale.ENGLISH);
@@ -62,26 +70,34 @@ public class SmsService {
         ).create();
     }
 
-    // ── 160-char friendly message ─────────────────────────────────────────────
     private String buildSmsBody(BookingConfirmedEvent event) {
-        int paxCount = event.getPassengers() != null ? event.getPassengers().size() : 1;
+        int paxCount = event.getPassengers() != null && !event.getPassengers().isEmpty()
+                ? event.getPassengers().size() : 1;
         String depStr = event.getDepartureDateTime() != null
                 ? event.getDepartureDateTime().format(SMS_DT_FMT) : "N/A";
-        String route  = event.getDepartureAirportCode() + "\u2192" + event.getArrivalAirportCode();
-        String total  = event.getTotalAmount() != null
+        String depCode = event.getDepartureAirportCode() != null ? event.getDepartureAirportCode() : "";
+        String arrCode = event.getArrivalAirportCode() != null ? event.getArrivalAirportCode() : "";
+        String route = depCode + "\u2192" + arrCode;
+        String flightPart = event.getFlightNumber() != null && !event.getFlightNumber().isBlank()
+                ? event.getFlightNumber() + " " : "";
+        String total = event.getTotalAmount() != null
                 ? String.format("%.0f", event.getTotalAmount()) : "N/A";
-        String currency = event.getCurrency() != null ? event.getCurrency() : "INR";
+        String currency = event.getCurrency() != null && !event.getCurrency().isBlank()
+                ? event.getCurrency() : defaultCurrency;
+        String ref = event.getBookingReference() != null ? event.getBookingReference() : "";
 
         return String.format(
-                "ZoshAir: Booking CONFIRMED! Ref: %s | %s %s | %s | %d pax | %s %s paid. " +
-                        "Check-in opens 48hrs before departure. Queries: support@zoshair.com",
-                event.getBookingReference(),
-                event.getFlightNumber() != null ? event.getFlightNumber() : "",
+                "%s: Booking CONFIRMED! Ref: %s | %s%s | %s | %d pax | %s %s paid. " +
+                        "Check-in opens 48hrs before departure. Queries: %s",
+                brandName,
+                ref,
+                flightPart,
                 route,
                 depStr,
                 paxCount,
                 currency,
-                total
+                total,
+                supportEmail
         );
     }
 }

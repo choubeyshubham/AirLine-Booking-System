@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+    <title th:text="${'Booking Confirmed | ' + airlineDisplayName}">Booking Confirmed | Choubey Shubham Air</title>
+    <!--[if mso]>
+    <noscript>
+        <xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml>
+    </noscript>
+    <![endif]-->
+    <style>
+        @media only screen and (max-width: 640px) {
+            .email-container { width: 100% !important; border-radius: 0 !important; }
+            .px-main { padding-left: 20px !important; padding-right: 20px !important; }
+            .iata-code { font-size: 30px !important; }
+            .time-lg { font-size: 18px !important; }
+            .pnr-code { font-size: 24px !important; letter-spacing: 3px !important; }
+            .stack-col { display: block !important; width: 100% !important; text-align: left !important; padding-left: 0 !important; padding-right: 0 !important; }
+            .stack-col-spacer { padding-top: 12px !important; }
+            .cta-btn { display: block !important; width: 100% !important; box-sizing: border-box !important; text-align: center !important; }
+        }
+    </style>
+</head>
+<body style="margin:0;padding:0;background-color:#eef2f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;color:#0f172a;-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%;">
+
+<!-- Hidden Email Preheader -->
+<div style="display:none;font-size:1px;color:#eef2f7;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;"
+     th:text="${'Booking ' + (event.bookingReference != null ? event.bookingReference : '') + ' confirmed: ' + (event.departureAirportCode != null ? event.departureAirportCode : '') + ' to ' + (event.arrivalAirportCode != null ? event.arrivalAirportCode : '') + ' on ' + (depDate != null ? depDate : '') + ' with ' + brandName + '.'}">
+    Your flight booking is confirmed.
+</div>
+
+<!-- Outer Wrapper -->
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#eef2f7;">
+    <tr>
+        <td align="center" style="padding:28px 12px;">
+
+            <!-- Main Email Card (max 640px) -->
+            <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="640" class="email-container"
+                   style="max-width:640px;width:100%;background-color:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;box-shadow:0 12px 36px rgba(15,23,42,0.08);">
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     HERO HEADER
+                ════════════════════════════════════════════════════════════════ -->
+                <tr>
+                    <td class="px-main"
+                        style="background-color:#0b1f3a;background-image:linear-gradient(135deg,#0b1f3a 0%,#123462 52%,#1d4ed8 100%);padding:36px 40px 34px;text-align:center;">
+
+                        <!-- Airline Logo (uses event.airlineLogo if provided, else inline CID brandLogo) -->
+                        <div style="margin-bottom:14px;">
+                            <img th:src="${hasCustomLogo ? event.airlineLogo : 'cid:brandLogo'}"
+                                 th:alt="${airlineDisplayName}"
+                                 width="64" height="64"
+                                 style="display:inline-block;border-radius:50%;border:2px solid rgba(255,255,255,0.35);background-color:#0b1f3a;"/>
+                        </div>
+
+                        <!-- Brand Name -->
+                        <p style="margin:0 0 16px;color:#7dd3fc;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;"
+                           th:text="${airlineDisplayName}">Choubey Shubham Air</p>
+
+                        <!-- Status Pill -->
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto 18px;">
+                            <tr>
+                                <td style="background-color:#10b981;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;padding:6px 18px;border-radius:999px;">
+                                    &#10003;&nbsp; Booking Confirmed
+                                </td>
+                            </tr>
+                        </table>
+
+                        <h1 style="margin:0 0 8px;color:#ffffff;font-size:28px;font-weight:800;letter-spacing:-0.3px;line-height:1.25;">
+                            Your trip is all set
+                        </h1>
+                        <p style="margin:0;color:rgba(255,255,255,0.82);font-size:15px;line-height:1.5;">
+                            Hi <span style="color:#ffffff;font-weight:600;"
+                                     th:text="${event.userName != null and !event.userName.isEmpty() ? event.userName : 'Traveller'}">Traveller</span>,
+                            thank you for choosing <span style="color:#ffffff;font-weight:600;" th:text="${brandName}">Choubey Shubham Air</span>. Your e-ticket details are below.
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     BOOKING REFERENCE / PNR STRIP
+                ════════════════════════════════════════════════════════════════ -->
+                <tr>
+                    <td class="px-main" style="background-color:#f8fafc;border-bottom:1px solid #e2e8f0;padding:22px 40px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                            <tr>
+                                <td class="stack-col" valign="middle" style="width:58%;text-align:left;">
+                                    <p style="margin:0 0 4px;font-size:11px;font-weight:700;color:#64748b;letter-spacing:1.4px;text-transform:uppercase;">
+                                        Booking Reference (PNR)
+                                    </p>
+                                    <p class="pnr-code"
+                                       style="margin:0;font-size:28px;font-weight:800;color:#0b1f3a;letter-spacing:4px;font-family:'SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;"
+                                       th:text="${event.bookingReference != null and !event.bookingReference.isEmpty() ? event.bookingReference : '—'}">BK-XXXXXXXX</p>
+                                </td>
+                                <td class="stack-col stack-col-spacer" valign="middle" style="width:42%;text-align:right;">
+                                    <div style="margin-bottom:6px;">
+                                        <span th:if="${event.fareName != null and !event.fareName.isEmpty()}"
+                                              style="display:inline-block;background-color:#dbeafe;color:#1e40af;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;margin-left:4px;"
+                                              th:text="${event.fareName}">Standard</span>
+                                        <span th:if="${event.tripType != null and !event.tripType.isEmpty()}"
+                                              style="display:inline-block;background-color:#e2e8f0;color:#334155;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;margin-left:4px;"
+                                              th:text="${event.tripType == 'ROUND_TRIP' ? 'Round Trip' : (event.tripType == 'ONE_WAY' ? 'One Way' : event.tripType)}">One Way</span>
+                                    </div>
+                                    <p th:if="${bookingDate != null and bookingDate != 'N/A'}"
+                                       style="margin:0;font-size:12px;color:#64748b;"
+                                       th:text="'Booked on ' + ${bookingDate}">Booked on 26 Dec 2026, 02:30</p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     FLIGHT DETAILS CARD
+                ════════════════════════════════════════════════════════════════ -->
+                <tr>
+                    <td class="px-main" style="padding:30px 40px 24px;">
+                        <p style="margin:0 0 14px;font-size:12px;font-weight:800;color:#0b1f3a;text-transform:uppercase;letter-spacing:1.4px;">
+                            &#9992;&nbsp; Flight Itinerary
+                        </p>
+
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                               style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;">
+                            <tr>
+                                <td style="padding:22px 24px;">
+                                    <!-- Flight header row -->
+                                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin-bottom:18px;border-bottom:1px dashed #cbd5e1;padding-bottom:12px;">
+                                        <tr>
+                                            <td style="text-align:left;padding-bottom:12px;">
+                                                <span style="display:inline-block;background-color:#0b1f3a;color:#ffffff;font-size:11px;font-weight:700;letter-spacing:0.8px;padding:4px 10px;border-radius:6px;font-family:'SFMono-Regular',Consolas,monospace;"
+                                                      th:text="${event.flightNumber != null and !event.flightNumber.isEmpty() ? event.flightNumber : 'CSA-000'}">CSA-202</span>
+                                                <span style="margin-left:8px;font-size:12px;font-weight:600;color:#475569;"
+                                                      th:text="${cabinClassDisplay != null ? cabinClassDisplay : 'Economy'}">Economy</span>
+                                            </td>
+                                            <td style="text-align:right;padding-bottom:12px;">
+                                                <span th:if="${event.aircraftModel != null and !event.aircraftModel.isEmpty()}"
+                                                      style="font-size:12px;color:#64748b;"
+                                                      th:text="${event.aircraftModel}">Airbus A320neo</span>
+                                            </td>
+                                        </tr>
+                                    </table>
+
+                                    <!-- Route row -->
+                                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                        <tr>
+                                            <!-- Departure -->
+                                            <td width="37%" valign="top" style="text-align:left;">
+                                                <p class="iata-code"
+                                                   style="margin:0 0 4px;font-size:38px;font-weight:800;color:#0b1f3a;line-height:1;letter-spacing:-0.5px;"
+                                                   th:text="${event.departureAirportCode != null ? event.departureAirportCode : '—'}">DEL</p>
+                                                <p style="margin:0 0 10px;font-size:13px;font-weight:600;color:#334155;">
+                                                    <span th:text="${event.departureCity != null ? event.departureCity : ''}">New Delhi</span><span
+                                                        th:if="${event.departureCountry != null and !event.departureCountry.isEmpty()}"
+                                                        style="color:#64748b;font-weight:400;"
+                                                        th:text="', ' + ${event.departureCountry}">, India</span>
+                                                </p>
+                                                <p class="time-lg"
+                                                   style="margin:0 0 2px;font-size:22px;font-weight:800;color:#1d4ed8;"
+                                                   th:text="${depTime != null ? depTime : 'N/A'}">10:30</p>
+                                                <p style="margin:0 0 8px;font-size:12px;font-weight:600;color:#475569;"
+                                                   th:text="${depDate != null ? depDate : 'N/A'}">26 Dec 2026</p>
+                                                <p th:if="${event.departureAirportName != null and !event.departureAirportName.isEmpty()}"
+                                                   style="margin:0;font-size:11px;color:#64748b;line-height:1.4;"
+                                                   th:text="${event.departureAirportName}">Indira Gandhi International Airport</p>
+                                                <div th:if="${(event.departureTerminal != null and !event.departureTerminal.isEmpty()) or (event.departureGate != null and !event.departureGate.isEmpty())}"
+                                                     style="margin-top:10px;">
+                                                    <span style="display:inline-block;background-color:#ffffff;border:1px solid #cbd5e1;border-radius:6px;padding:4px 9px;font-size:11px;font-weight:600;color:#334155;">
+                                                        <span th:if="${event.departureTerminal != null and !event.departureTerminal.isEmpty()}"
+                                                              th:text="'Terminal ' + ${event.departureTerminal}">Terminal 3</span>
+                                                        <span th:if="${event.departureTerminal != null and !event.departureTerminal.isEmpty() and event.departureGate != null and !event.departureGate.isEmpty()}"> &middot; </span>
+                                                        <span th:if="${event.departureGate != null and !event.departureGate.isEmpty()}"
+                                                              th:text="'Gate ' + ${event.departureGate}">Gate A6</span>
+                                                    </span>
+                                                </div>
+                                            </td>
+
+                                            <!-- Email-safe route connector -->
+                                            <td width="26%" valign="middle" style="text-align:center;padding:0 8px;">
+                                                <p style="margin:0 0 8px;font-size:12px;font-weight:700;color:#334155;"
+                                                   th:text="${event.flightDuration != null and !event.flightDuration.isEmpty() ? event.flightDuration : '—'}">2h 15m</p>
+                                                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                                    <tr>
+                                                        <td width="8" style="font-size:10px;color:#1d4ed8;line-height:1;">&#9679;</td>
+                                                        <td style="border-top:2px dashed #94a3b8;font-size:1px;line-height:1px;">&nbsp;</td>
+                                                        <td width="20" style="font-size:15px;color:#1d4ed8;line-height:1;text-align:right;">&#9992;</td>
+                                                    </tr>
+                                                </table>
+                                                <p style="margin:8px 0 0;font-size:10px;font-weight:700;color:#10b981;letter-spacing:1px;text-transform:uppercase;">
+                                                    Non-Stop
+                                                </p>
+                                            </td>
+
+                                            <!-- Arrival -->
+                                            <td width="37%" valign="top" style="text-align:right;">
+                                                <p class="iata-code"
+                                                   style="margin:0 0 4px;font-size:38px;font-weight:800;color:#0b1f3a;line-height:1;letter-spacing:-0.5px;"
+                                                   th:text="${event.arrivalAirportCode != null ? event.arrivalAirportCode : '—'}">BOM</p>
+                                                <p style="margin:0 0 10px;font-size:13px;font-weight:600;color:#334155;">
+                                                    <span th:text="${event.arrivalCity != null ? event.arrivalCity : ''}">Mumbai</span><span
+                                                        th:if="${event.arrivalCountry != null and !event.arrivalCountry.isEmpty()}"
+                                                        style="color:#64748b;font-weight:400;"
+                                                        th:text="', ' + ${event.arrivalCountry}">, India</span>
+                                                </p>
+                                                <p class="time-lg"
+                                                   style="margin:0 0 2px;font-size:22px;font-weight:800;color:#1d4ed8;"
+                                                   th:text="${arrTime != null ? arrTime : 'N/A'}">12:45</p>
+                                                <p style="margin:0 0 8px;font-size:12px;font-weight:600;color:#475569;"
+                                                   th:text="${arrDate != null ? arrDate : 'N/A'}">26 Dec 2026</p>
+                                                <p th:if="${event.arrivalAirportName != null and !event.arrivalAirportName.isEmpty()}"
+                                                   style="margin:0;font-size:11px;color:#64748b;line-height:1.4;"
+                                                   th:text="${event.arrivalAirportName}">Chhatrapati Shivaji Maharaj International Airport</p>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     PASSENGER DETAILS
+                ════════════════════════════════════════════════════════════════ -->
+                <tr th:if="${event.passengers != null and !event.passengers.isEmpty()}">
+                    <td class="px-main" style="padding:0 40px 24px;">
+                        <p style="margin:0 0 14px;font-size:12px;font-weight:800;color:#0b1f3a;text-transform:uppercase;letter-spacing:1.4px;">
+                            &#128101;&nbsp; Passengers
+                            <span style="color:#64748b;font-weight:600;"
+                                  th:text="'(' + ${event.passengers.size()} + ')'">(1)</span>
+                        </p>
+
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                               style="border-collapse:separate;border-spacing:0;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;">
+                            <thead>
+                            <tr style="background-color:#f1f5f9;">
+                                <th style="padding:10px 10px 10px 14px;text-align:left;font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid #e2e8f0;">#</th>
+                                <th style="padding:10px;text-align:left;font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid #e2e8f0;">Passenger</th>
+                                <th style="padding:10px;text-align:left;font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid #e2e8f0;">Seat</th>
+                                <th style="padding:10px;text-align:left;font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid #e2e8f0;">Type</th>
+                                <th style="padding:10px;text-align:left;font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid #e2e8f0;">Ticket No.</th>
+                                <th style="padding:10px 14px 10px 10px;text-align:left;font-size:10px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.8px;border-bottom:1px solid #e2e8f0;">Passport</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="pax, iStat : ${event.passengers}"
+                                th:style="${iStat.odd} ? 'background-color:#ffffff;' : 'background-color:#f8fafc;'">
+                                <td style="padding:12px 10px 12px 14px;font-size:12px;color:#64748b;font-weight:600;border-bottom:1px solid #f1f5f9;"
+                                    th:text="${iStat.count}">1</td>
+                                <td style="padding:12px 10px;border-bottom:1px solid #f1f5f9;">
+                                    <p style="margin:0;font-size:13px;font-weight:700;color:#0f172a;"
+                                       th:text="${((pax.firstName != null ? pax.firstName : '') + ' ' + (pax.lastName != null ? pax.lastName : '')).trim() != '' ? ((pax.firstName != null ? pax.firstName : '') + ' ' + (pax.lastName != null ? pax.lastName : '')).trim() : 'Passenger'}">Aarav Sharma</p>
+                                    <p th:if="${pax.nationality != null and !pax.nationality.isEmpty()}"
+                                       style="margin:2px 0 0;font-size:11px;color:#64748b;"
+                                       th:text="${pax.nationality}">Indian</p>
+                                    <p th:if="${pax.frequentFlyerNumber != null and !pax.frequentFlyerNumber.isEmpty()}"
+                                       style="margin:3px 0 0;font-size:10px;font-weight:700;color:#1d4ed8;font-family:'SFMono-Regular',Consolas,monospace;"
+                                       th:text="'FF: ' + ${pax.frequentFlyerNumber}">FF: CSA-901234</p>
+                                </td>
+                                <td style="padding:12px 10px;font-size:12px;font-weight:700;color:#0b1f3a;font-family:'SFMono-Regular',Consolas,monospace;border-bottom:1px solid #f1f5f9;"
+                                    th:text="${pax.seatNumber != null and !pax.seatNumber.isEmpty() ? pax.seatNumber : '—'}">12A</td>
+                                <td style="padding:12px 10px;border-bottom:1px solid #f1f5f9;">
+                                    <span th:if="${pax.adult}"
+                                          style="display:inline-block;background-color:#dbeafe;color:#1e40af;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;">Adult</span>
+                                    <span th:unless="${pax.adult}"
+                                          style="display:inline-block;background-color:#fef3c7;color:#92400e;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;">Child</span>
+                                </td>
+                                <td style="padding:12px 10px;font-size:12px;font-family:'SFMono-Regular',Consolas,monospace;color:#1d4ed8;font-weight:600;border-bottom:1px solid #f1f5f9;"
+                                    th:text="${pax.ticketNumber != null and !pax.ticketNumber.isEmpty() ? pax.ticketNumber : '—'}">098-1234567</td>
+                                <td style="padding:12px 14px 12px 10px;font-size:12px;font-family:'SFMono-Regular',Consolas,monospace;color:#475569;border-bottom:1px solid #f1f5f9;"
+                                    th:text="${pax.passportNumber != null and !pax.passportNumber.isEmpty() ? pax.passportNumber : '—'}">AB1234567</td>
+                            </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Special requirements per passenger -->
+                        <div th:each="pax : ${event.passengers}"
+                             th:if="${pax.requiresWheelchair or (pax.dietaryPreferences != null and !pax.dietaryPreferences.isEmpty())}"
+                             style="margin-top:10px;background-color:#fffbeb;border:1px solid #fde68a;border-left:3px solid #f59e0b;border-radius:8px;padding:10px 14px;">
+                            <p style="margin:0 0 3px;font-size:12px;font-weight:700;color:#92400e;">
+                                Special Requests &mdash;
+                                <span th:text="${((pax.firstName != null ? pax.firstName : '') + ' ' + (pax.lastName != null ? pax.lastName : '')).trim() != '' ? ((pax.firstName != null ? pax.firstName : '') + ' ' + (pax.lastName != null ? pax.lastName : '')).trim() : 'Passenger'}">Aarav Sharma</span>
+                            </p>
+                            <p th:if="${pax.requiresWheelchair}"
+                               style="margin:2px 0 0;font-size:12px;color:#78350f;">&#8226; Wheelchair assistance requested</p>
+                            <p th:if="${pax.dietaryPreferences != null and !pax.dietaryPreferences.isEmpty()}"
+                               style="margin:2px 0 0;font-size:12px;color:#78350f;">
+                                &#8226; Dietary preference: <strong th:text="${pax.dietaryPreferences}">Vegetarian</strong>
+                            </p>
+                        </div>
+                    </td>
+                </tr>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     BAGGAGE ALLOWANCE
+                ════════════════════════════════════════════════════════════════ -->
+                <tr th:if="${hasBaggage}">
+                    <td class="px-main" style="padding:0 40px 24px;">
+                        <p style="margin:0 0 14px;font-size:12px;font-weight:800;color:#0b1f3a;text-transform:uppercase;letter-spacing:1.4px;">
+                            &#128188;&nbsp; Baggage Allowance
+                        </p>
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                            <tr>
+                                <td class="stack-col" width="49%" valign="top" style="padding-right:6px;">
+                                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                                           style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+                                        <tr>
+                                            <td style="padding:14px 16px;">
+                                                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                                    <tr>
+                                                        <td width="40" valign="middle">
+                                                            <div style="width:36px;height:36px;background-color:#dbeafe;border-radius:8px;text-align:center;line-height:36px;font-size:17px;">&#128092;</div>
+                                                        </td>
+                                                        <td style="padding-left:10px;" valign="middle">
+                                                            <p style="margin:0;font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;">Cabin Baggage</p>
+                                                            <p style="margin:2px 0 0;font-size:15px;font-weight:800;color:#0b1f3a;"
+                                                               th:text="${cabinBaggage != null ? cabinBaggage : 'Not included'}">1 &times; 7 kg</p>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                                <td class="stack-col stack-col-spacer" width="49%" valign="top" style="padding-left:6px;">
+                                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                                           style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+                                        <tr>
+                                            <td style="padding:14px 16px;">
+                                                <table role="presentation" cellpadding="0" cellspacing="0" border="0">
+                                                    <tr>
+                                                        <td width="40" valign="middle">
+                                                            <div style="width:36px;height:36px;background-color:#dcfce7;border-radius:8px;text-align:center;line-height:36px;font-size:17px;">&#128230;</div>
+                                                        </td>
+                                                        <td style="padding-left:10px;" valign="middle">
+                                                            <p style="margin:0;font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.6px;">Check-in Baggage</p>
+                                                            <p style="margin:2px 0 0;font-size:15px;font-weight:800;color:#0b1f3a;"
+                                                               th:text="${checkinBaggage != null ? checkinBaggage : 'Not included'}">1 &times; 15 kg</p>
+                                                        </td>
+                                                    </tr>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     FARE BENEFITS (Null-safe for boxed Boolean fields)
+                ════════════════════════════════════════════════════════════════ -->
+                <tr>
+                    <td class="px-main" style="padding:0 40px 24px;">
+                        <p style="margin:0 0 14px;font-size:12px;font-weight:800;color:#0b1f3a;text-transform:uppercase;letter-spacing:1.4px;">
+                            &#10024;&nbsp; Fare Benefits
+                        </p>
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                               style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;">
+                            <tr>
+                                <td class="stack-col" width="50%" valign="top" style="padding:16px 12px 16px 20px;">
+                                    <p style="margin:0 0 8px;font-size:13px;"
+                                       th:style="${event.priorityBoarding == true} ? 'margin:0 0 8px;font-size:13px;font-weight:600;color:#15803d;' : 'margin:0 0 8px;font-size:13px;color:#94a3b8;'">
+                                        <span th:if="${event.priorityBoarding == true}">&#10003;&nbsp;</span>
+                                        <span th:unless="${event.priorityBoarding == true}">&#215;&nbsp;</span>
+                                        Priority Boarding
+                                    </p>
+                                    <p style="margin:0 0 8px;font-size:13px;"
+                                       th:style="${event.loungeAccess == true} ? 'margin:0 0 8px;font-size:13px;font-weight:600;color:#15803d;' : 'margin:0 0 8px;font-size:13px;color:#94a3b8;'">
+                                        <span th:if="${event.loungeAccess == true}">&#10003;&nbsp;</span>
+                                        <span th:unless="${event.loungeAccess == true}">&#215;&nbsp;</span>
+                                        Lounge Access
+                                    </p>
+                                    <p style="margin:0;font-size:13px;"
+                                       th:style="${event.complimentaryMeals == true} ? 'margin:0;font-size:13px;font-weight:600;color:#15803d;' : 'margin:0;font-size:13px;color:#94a3b8;'">
+                                        <span th:if="${event.complimentaryMeals == true}">&#10003;&nbsp;</span>
+                                        <span th:unless="${event.complimentaryMeals == true}">&#215;&nbsp;</span>
+                                        Complimentary Meals
+                                    </p>
+                                </td>
+                                <td class="stack-col" width="50%" valign="top" style="padding:16px 20px 16px 12px;">
+                                    <p style="margin:0 0 8px;font-size:13px;"
+                                       th:style="${event.freeDateChange == true} ? 'margin:0 0 8px;font-size:13px;font-weight:600;color:#15803d;' : 'margin:0 0 8px;font-size:13px;color:#94a3b8;'">
+                                        <span th:if="${event.freeDateChange == true}">&#10003;&nbsp;</span>
+                                        <span th:unless="${event.freeDateChange == true}">&#215;&nbsp;</span>
+                                        Free Date Change
+                                    </p>
+                                    <p th:if="${event.fullRefund == true}"
+                                       style="margin:0 0 8px;font-size:13px;font-weight:600;color:#15803d;">&#10003;&nbsp; Full Refund</p>
+                                    <p th:if="${event.fullRefund != true and event.partialRefund == true}"
+                                       style="margin:0 0 8px;font-size:13px;font-weight:600;color:#15803d;">&#10003;&nbsp; Partial Refund</p>
+                                    <p th:if="${event.fullRefund != true and event.partialRefund != true}"
+                                       style="margin:0 0 8px;font-size:13px;color:#94a3b8;">&#215;&nbsp; Non-Refundable</p>
+                                    <p style="margin:0;font-size:13px;"
+                                       th:style="${event.flexibleTicket} ? 'margin:0;font-size:13px;font-weight:600;color:#15803d;' : 'margin:0;font-size:13px;color:#94a3b8;'">
+                                        <span th:if="${event.flexibleTicket}">&#10003;&nbsp;</span>
+                                        <span th:unless="${event.flexibleTicket}">&#215;&nbsp;</span>
+                                        Flexible Ticket
+                                    </p>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     PAYMENT SUMMARY
+                ════════════════════════════════════════════════════════════════ -->
+                <tr>
+                    <td class="px-main" style="padding:0 40px 28px;">
+                        <p style="margin:0 0 14px;font-size:12px;font-weight:800;color:#0b1f3a;text-transform:uppercase;letter-spacing:1.4px;">
+                            &#128179;&nbsp; Payment Summary
+                        </p>
+
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                               style="border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
+                            <tr>
+                                <td style="padding:18px 22px 12px;">
+                                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                        <tr th:if="${event.baseFare != null}">
+                                            <td style="padding:6px 0;font-size:14px;color:#475569;">
+                                                Base Fare
+                                                <span th:if="${passengerCount != null and passengerCount > 1}"
+                                                      style="color:#94a3b8;font-size:12px;"
+                                                      th:text="'(' + ${passengerCount} + ' pax)'"></span>
+                                            </td>
+                                            <td style="padding:6px 0;font-size:14px;color:#0f172a;text-align:right;font-family:'SFMono-Regular',Consolas,monospace;"
+                                                th:text="${currency + ' ' + baseFareTotal}">INR 4,000.00</td>
+                                        </tr>
+                                        <tr th:if="${event.taxesAndFees != null and event.taxesAndFees > 0}">
+                                            <td style="padding:6px 0;font-size:14px;color:#475569;">Taxes &amp; Fees</td>
+                                            <td style="padding:6px 0;font-size:14px;color:#0f172a;text-align:right;font-family:'SFMono-Regular',Consolas,monospace;"
+                                                th:text="${currency + ' ' + taxes}">INR 1,200.00</td>
+                                        </tr>
+                                        <tr th:if="${event.seatFees != null and event.seatFees > 0}">
+                                            <td style="padding:6px 0;font-size:14px;color:#475569;">Seat Selection</td>
+                                            <td style="padding:6px 0;font-size:14px;color:#0f172a;text-align:right;font-family:'SFMono-Regular',Consolas,monospace;"
+                                                th:text="${currency + ' ' + seatFees}">INR 300.00</td>
+                                        </tr>
+                                        <tr th:if="${event.ancillaryFees != null and event.ancillaryFees > 0}">
+                                            <td style="padding:6px 0;font-size:14px;color:#475569;">Add-ons &amp; Ancillaries</td>
+                                            <td style="padding:6px 0;font-size:14px;color:#0f172a;text-align:right;font-family:'SFMono-Regular',Consolas,monospace;"
+                                                th:text="${currency + ' ' + ancillaryFees}">INR 0.00</td>
+                                        </tr>
+                                        <tr th:if="${event.mealFees != null and event.mealFees > 0}">
+                                            <td style="padding:6px 0;font-size:14px;color:#475569;">Meals</td>
+                                            <td style="padding:6px 0;font-size:14px;color:#0f172a;text-align:right;font-family:'SFMono-Regular',Consolas,monospace;"
+                                                th:text="${currency + ' ' + mealFees}">INR 0.00</td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+
+                            <!-- Total Row -->
+                            <tr>
+                                <td style="background-color:#0b1f3a;padding:14px 22px;">
+                                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                        <tr>
+                                            <td style="font-size:15px;font-weight:700;color:rgba(255,255,255,0.92);">Total Paid</td>
+                                            <td style="font-size:19px;font-weight:800;color:#ffffff;text-align:right;font-family:'SFMono-Regular',Consolas,monospace;"
+                                                th:text="${currency + ' ' + totalAmount}">INR 5,500.00</td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+
+                            <!-- Transaction Metadata -->
+                            <tr>
+                                <td style="background-color:#f8fafc;padding:14px 22px;">
+                                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                                        <tr>
+                                            <td style="font-size:12px;color:#64748b;padding:3px 0;">Transaction ID</td>
+                                            <td style="font-size:12px;color:#0f172a;font-family:'SFMono-Regular',Consolas,monospace;font-weight:600;text-align:right;padding:3px 0;"
+                                                th:text="${event.transactionId != null and !event.transactionId.isEmpty() ? event.transactionId : '—'}">TXN-123456789</td>
+                                        </tr>
+                                        <tr th:if="${event.providerPaymentId != null and !event.providerPaymentId.isEmpty()}">
+                                            <td style="font-size:12px;color:#64748b;padding:3px 0;">Payment Reference</td>
+                                            <td style="font-size:12px;color:#0f172a;font-family:'SFMono-Regular',Consolas,monospace;font-weight:600;text-align:right;padding:3px 0;"
+                                                th:text="${event.providerPaymentId}">pay_xyz</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="font-size:12px;color:#64748b;padding:3px 0;">Payment Method</td>
+                                            <td style="font-size:12px;color:#0f172a;font-weight:700;text-align:right;padding:3px 0;"
+                                                th:text="${event.paymentGateway != null and !event.paymentGateway.isEmpty() ? event.paymentGateway : '—'}">RAZORPAY</td>
+                                        </tr>
+                                        <tr>
+                                            <td style="font-size:12px;color:#64748b;padding:3px 0;">Payment Date</td>
+                                            <td style="font-size:12px;color:#0f172a;text-align:right;padding:3px 0;"
+                                                th:text="${paidAt != null ? paidAt : 'N/A'}">26 Dec 2026, 02:30</td>
+                                        </tr>
+                                    </table>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     CALLS TO ACTION
+                ════════════════════════════════════════════════════════════════ -->
+                <tr>
+                    <td class="px-main" style="padding:0 40px 30px;text-align:center;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
+                            <tr>
+                                <td class="stack-col" style="padding:0 6px 8px;">
+                                    <a class="cta-btn"
+                                       th:href="${checkInUrl}"
+                                       href="#"
+                                       style="display:inline-block;background-color:#1d4ed8;background-image:linear-gradient(135deg,#1d4ed8 0%,#0b1f3a 100%);color:#ffffff;font-size:14px;font-weight:700;text-decoration:none;padding:13px 34px;border-radius:10px;letter-spacing:0.3px;">
+                                        &#10003;&nbsp; Web Check-In
+                                    </a>
+                                </td>
+                                <td class="stack-col" style="padding:0 6px 8px;">
+                                    <a class="cta-btn"
+                                       th:href="${manageBookingUrl}"
+                                       href="#"
+                                       style="display:inline-block;background-color:#ffffff;border:1px solid #cbd5e1;color:#0b1f3a;font-size:14px;font-weight:700;text-decoration:none;padding:12px 30px;border-radius:10px;letter-spacing:0.3px;">
+                                        Manage Booking
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                        <p style="margin:8px 0 0;font-size:12px;color:#64748b;">
+                            Online check-in opens <strong>48 hours</strong> before departure.
+                        </p>
+                    </td>
+                </tr>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     IMPORTANT INFORMATION
+                ════════════════════════════════════════════════════════════════ -->
+                <tr>
+                    <td class="px-main" style="padding:0 40px 28px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"
+                               style="background-color:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;">
+                            <tr>
+                                <td style="padding:18px 20px;">
+                                    <p style="margin:0 0 10px;font-size:12px;font-weight:800;color:#92400e;text-transform:uppercase;letter-spacing:1.1px;">
+                                        &#9888;&nbsp; Important Travel Information
+                                    </p>
+                                    <ul style="margin:0;padding-left:18px;color:#78350f;font-size:12px;line-height:1.8;">
+                                        <li>Web check-in opens <strong>48 hours</strong> before scheduled departure.</li>
+                                        <li>Airport check-in counters close <strong>60 minutes</strong> before departure.</li>
+                                        <li>Arrive at least <strong>2 hours</strong> early for domestic flights (<strong>3 hours</strong> for international).</li>
+                                        <li>Carry a valid government-issued photo ID or passport matching your booking name.</li>
+                                        <li th:if="${event.freeDateChange == true}">&#10003; Free date change is included with your fare.</li>
+                                        <li th:if="${event.fullRefund == true or event.partialRefund == true}">
+                                            Refund eligibility applies &mdash; visit Manage Booking for full terms.
+                                        </li>
+                                        <li th:unless="${event.fullRefund == true or event.partialRefund == true}">
+                                            This ticket is <strong>non-refundable</strong>; cancellation charges may apply.
+                                        </li>
+                                    </ul>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     QUICK LINKS
+                ════════════════════════════════════════════════════════════════ -->
+                <tr>
+                    <td class="px-main" style="padding:16px 40px;text-align:center;border-top:1px solid #e2e8f0;background-color:#f8fafc;">
+                        <a th:href="${manageBookingUrl}"
+                           href="#"
+                           style="color:#1d4ed8;font-size:12px;font-weight:700;text-decoration:none;">Manage Booking</a>
+                        <span style="color:#cbd5e1;padding:0 10px;">&bull;</span>
+                        <a th:href="${checkInUrl}"
+                           href="#"
+                           style="color:#1d4ed8;font-size:12px;font-weight:700;text-decoration:none;">Web Check-In</a>
+                        <span style="color:#cbd5e1;padding:0 10px;">&bull;</span>
+                        <a th:href="${faqUrl}"
+                           href="#"
+                           style="color:#1d4ed8;font-size:12px;font-weight:700;text-decoration:none;">Help &amp; FAQ</a>
+                    </td>
+                </tr>
+
+                <!-- ═══════════════════════════════════════════════════════════
+                     FOOTER
+                ════════════════════════════════════════════════════════════════ -->
+                <tr>
+                    <td class="px-main" style="background-color:#0b1f3a;padding:28px 40px;text-align:center;">
+                        <p style="margin:0 0 4px;color:#ffffff;font-size:16px;font-weight:800;letter-spacing:0.6px;"
+                           th:text="${brandName}">Choubey Shubham Air</p>
+                        <p style="margin:0 0 14px;color:#7dd3fc;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;"
+                           th:text="${brandTagline}">Fly Elevated. Fly Choubey Shubham Air.</p>
+                        <p style="margin:0;color:rgba(255,255,255,0.80);font-size:12px;line-height:1.8;">
+                            &#128231;&nbsp;<a th:href="${'mailto:' + supportEmail}"
+                                              href="#"
+                                              th:text="${supportEmail}"
+                                              style="color:#93c5fd;text-decoration:none;">support@example.com</a>
+                            &nbsp;&nbsp;|&nbsp;&nbsp;
+                            &#128222;&nbsp;<span th:text="${supportPhone}">+91 0000000000</span>
+                            <span style="color:rgba(255,255,255,0.55);"> (24&times;7)</span>
+                        </p>
+                        <div style="border-top:1px solid rgba(255,255,255,0.12);margin:18px 0 14px;"></div>
+                        <p style="margin:0;color:rgba(255,255,255,0.48);font-size:11px;line-height:1.7;">
+                            This is an automated confirmation email. Please do not reply directly.<br/>
+                            &copy; <span th:text="${currentYear}">2026</span> <span th:text="${brandName}">Choubey Shubham Air</span> Pvt. Ltd. All rights reserved.<br/>
+                            If you did not make this booking, please contact our support team immediately.
+                        </p>
+                    </td>
+                </tr>
+
+            </table><!-- /email-container -->
+
+        </td>
+    </tr>
+</table><!-- /outer wrapper -->
+
+</body>
+</html>
