@@ -63,8 +63,7 @@ public class FlightSearchServiceImpl implements FlightSearchService {
         // ── Phase 2: paginated DB query with dynamic Specification ────────────
         Pageable sortedPageable = applySort(pageable, request.getSortBy(), request.getSortOrder());
 
-        Specification<FlightInstance> spec =
-                FlightInstanceSpecification.buildSearchSpec(request);
+        Specification<FlightInstance> spec = FlightInstanceSpecification.buildSearchSpec(request);
 
         Page<FlightInstance> dbPage = flightInstanceRepository.findAll(spec, sortedPageable);
 

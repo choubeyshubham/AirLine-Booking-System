@@ -8,6 +8,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 @FeignClient(name = "user-service", fallback = UserClientFallback.class)
 public interface UserClient {
 
-    @GetMapping("/api/users/{userId}")
+    @GetMapping("/api/users/{*}")
     UserDTO getUserById(@PathVariable Long userId);
 }

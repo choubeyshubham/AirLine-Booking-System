@@ -14,4 +14,5 @@ public class FlightInstanceEventProducer {
     public void sendFlightInstanceCreated(FlightInstanceCreatedEvent event) {
         kafkaTemplate.send("flight-instance-created", event);
     }
+
 }
