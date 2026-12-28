@@ -34,7 +34,23 @@ public class AirlineServiceImpl implements AirlineService {
     // ---------- CRUD ----------
 
     @Override
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "airlinesByOwner", allEntries = true),
+            @CacheEvict(cacheNames = "airlines", allEntries = true),
+            @CacheEvict(cacheNames = "airlinesByIata", allEntries = true),
+            @CacheEvict(cacheNames = "airlinesByAlliance", allEntries = true),
+            @CacheEvict(cacheNames = "airlinesDropdown", allEntries = true)
+    })
     public AirlineResponse createAirline(AirlineRequest request, Long ownerId) {
+        if (airlineRepository.findByOwnerId(ownerId).isPresent()) {
+            throw new IllegalArgumentException("Owner already has an airline");
+        }
+        if (airlineRepository.existsByIataCode(request.getIataCode())) {
+            throw new IllegalArgumentException("IATA code already exists");
+        }
+        if (airlineRepository.existsByIcaoCode(request.getIcaoCode())) {
+            throw new IllegalArgumentException("ICAO code already exists");
+        }
         Airline airline = AirlineMapper.toEntity(request, ownerId);
         Airline saved = airlineRepository.save(airline);
         return AirlineMapper.toResponse(saved);
@@ -67,7 +83,8 @@ public class AirlineServiceImpl implements AirlineService {
             @CacheEvict(cacheNames = "airlinesByOwner", key = "#ownerId"),
             @CacheEvict(cacheNames = "airlines", allEntries = true),
             @CacheEvict(cacheNames = "airlinesByIata", allEntries = true),
-            @CacheEvict(cacheNames = "airlinesByAlliance", allEntries = true)
+            @CacheEvict(cacheNames = "airlinesByAlliance", allEntries = true),
+            @CacheEvict(cacheNames = "airlinesDropdown", allEntries = true)
     })
     public AirlineResponse updateAirline(AirlineRequest request, Long ownerId) {
         Airline airline = airlineRepository.findByOwnerId(ownerId)
@@ -82,11 +99,15 @@ public class AirlineServiceImpl implements AirlineService {
             @CacheEvict(cacheNames = "airlines", key = "#id"),
             @CacheEvict(cacheNames = "airlinesByOwner", allEntries = true),
             @CacheEvict(cacheNames = "airlinesByIata", allEntries = true),
-            @CacheEvict(cacheNames = "airlinesByAlliance", allEntries = true)
+            @CacheEvict(cacheNames = "airlinesByAlliance", allEntries = true),
+            @CacheEvict(cacheNames = "airlinesDropdown", allEntries = true)
     })
     public void deleteAirline(Long id, Long ownerId) {
         Airline airline = airlineRepository.findByOwnerId(ownerId)
                 .orElseThrow(() -> new EntityNotFoundException("Airline not found for owner: " + ownerId));
+        if (!airline.getId().equals(id)) {
+            throw new EntityNotFoundException("Airline not found with ID: " + id);
+        }
         airlineRepository.delete(airline);
     }
 
@@ -97,7 +118,10 @@ public class AirlineServiceImpl implements AirlineService {
     @Override
     @Caching(evict = {
             @CacheEvict(cacheNames = "airlines", key = "#airlineId"),
-            @CacheEvict(cacheNames = "airlinesByAlliance", allEntries = true)
+            @CacheEvict(cacheNames = "airlinesByOwner", allEntries = true),
+            @CacheEvict(cacheNames = "airlinesByIata", allEntries = true),
+            @CacheEvict(cacheNames = "airlinesByAlliance", allEntries = true),
+            @CacheEvict(cacheNames = "airlinesDropdown", allEntries = true)
     })
     public AirlineResponse changeStatusByAdmin(Long airlineId, AirlineStatus status) {
         Airline airline = airlineRepository.findById(airlineId)
@@ -122,6 +146,29 @@ public class AirlineServiceImpl implements AirlineService {
                         .logoUrl(a.getLogoUrl())
                         .country(a.getCountry())
                         .build())
+                .toList();
+    }
+
+    @Override
+    public List<AirlineResponse> getAirlinesByIataCodes(List<String> codes) {
+        if (codes == null || codes.isEmpty()) {
+            return List.of();
+        }
+        return airlineRepository.findAllByIataCodeIn(
+                        codes.stream().map(String::toUpperCase).distinct().toList())
+                .stream()
+                .map(AirlineMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<AirlineResponse> getAirlinesByAlliance(String alliance) {
+        if (alliance == null || alliance.isBlank()) {
+            return List.of();
+        }
+        return airlineRepository.findAllByAllianceIgnoreCase(alliance)
+                .stream()
+                .map(AirlineMapper::toResponse)
                 .toList();
     }
 

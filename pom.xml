@@ -36,6 +36,7 @@
         <!-- Java version for compilation -->
         <java.version>17</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
+        <maven.compiler.proc>full</maven.compiler.proc>
 
         <!--
             Source encoding: prevents "platform default encoding" warnings.

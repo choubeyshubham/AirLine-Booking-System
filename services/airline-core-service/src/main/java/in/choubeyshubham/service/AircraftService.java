@@ -17,5 +17,5 @@ public interface AircraftService {
 
     AircraftResponse updateAircraft(Long id, AircraftRequest request, Long ownerId) throws ResourceNotFoundException;
 
-    void deleteAircraft(Long id) throws ResourceNotFoundException;
+    void deleteAircraft(Long id, Long ownerId) throws ResourceNotFoundException;
 }

@@ -2,6 +2,7 @@ package in.choubeyshubham.mapper;
 
 
 import in.choubeyshubham.embeddable.Support;
+import in.choubeyshubham.enums.AirlineStatus;
 import in.choubeyshubham.model.Airline;
 import in.choubeyshubham.payload.request.AirlineRequest;
 import in.choubeyshubham.payload.response.AirlineResponse;
@@ -19,7 +20,7 @@ public class AirlineMapper {
                 .country(request.getCountry())
                 .logoUrl(request.getLogoUrl())
                 .website(request.getWebsite())
-                .status(request.getStatus())
+                .status(request.getStatus() != null ? request.getStatus() : AirlineStatus.ACTIVE)
                 .alliance(request.getAlliance())
                 .headquartersCityId(request.getHeadquartersCityId())
                 .ownerId(ownerId)

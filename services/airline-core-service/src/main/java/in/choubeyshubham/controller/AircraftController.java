@@ -5,6 +5,7 @@ import in.choubeyshubham.exception.ResourceNotFoundException;
 import in.choubeyshubham.payload.request.AircraftRequest;
 import in.choubeyshubham.payload.response.AircraftResponse;
 import in.choubeyshubham.service.AircraftService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -20,7 +21,7 @@ public class AircraftController {
 
     @PostMapping
     public ResponseEntity<AircraftResponse> createAircraft(
-            @RequestBody AircraftRequest request,
+            @Valid @RequestBody AircraftRequest request,
             @RequestHeader("X-User-Id") Long userId) throws ResourceNotFoundException {
         return ResponseEntity.ok(aircraftService.createAircraft(request, userId));
     }
@@ -40,15 +41,17 @@ public class AircraftController {
     @PutMapping("/{id}")
     public ResponseEntity<AircraftResponse> updateAircraft(
             @PathVariable Long id,
-            @RequestBody AircraftRequest request,
+            @Valid @RequestBody AircraftRequest request,
             @RequestHeader("X-User-Id") Long userId) throws ResourceNotFoundException {
         return ResponseEntity.ok(aircraftService.updateAircraft(id, request, userId));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteAircraft(@PathVariable Long id)
+    public ResponseEntity<Void> deleteAircraft(
+            @PathVariable Long id,
+            @RequestHeader("X-User-Id") Long userId)
             throws ResourceNotFoundException {
-        aircraftService.deleteAircraft(id);
+        aircraftService.deleteAircraft(id, userId);
         return ResponseEntity.noContent().build();
     }
 }

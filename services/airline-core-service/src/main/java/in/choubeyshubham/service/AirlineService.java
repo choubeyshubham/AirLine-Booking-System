@@ -23,4 +23,6 @@ public interface AirlineService {
 
     // ----- Dropdown -----
     List<AirlineDropdownItem> getAirlinesForDropdown();
+    List<AirlineResponse> getAirlinesByIataCodes(List<String> codes);
+    List<AirlineResponse> getAirlinesByAlliance(String alliance);
 }

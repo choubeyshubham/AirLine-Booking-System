@@ -71,6 +71,9 @@ public class AircraftServiceImpl implements AircraftService {
 
         Aircraft aircraft = aircraftRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Aircraft not found with id: " + id));
+        if (!aircraft.getAirline().getId().equals(airline.getId())) {
+            throw new ResourceNotFoundException("Aircraft not found with id: " + id);
+        }
 
         String oldCode = aircraft.getCode();
         AircraftMapper.updateEntity(aircraft, request, airline);
@@ -85,9 +88,14 @@ public class AircraftServiceImpl implements AircraftService {
 
     @Override
     @CacheEvict(cacheNames = "aircrafts", key = "#id")
-    public void deleteAircraft(Long id) throws ResourceNotFoundException {
+    public void deleteAircraft(Long id, Long ownerId) throws ResourceNotFoundException {
+        Airline airline = airlineRepository.findByOwnerId(ownerId)
+                .orElseThrow(() -> new EntityNotFoundException("Airline not found for owner: " + ownerId));
         Aircraft aircraft = aircraftRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Aircraft not found with id: " + id));
+        if (!aircraft.getAirline().getId().equals(airline.getId())) {
+            throw new ResourceNotFoundException("Aircraft not found with id: " + id);
+        }
         aircraftRepository.delete(aircraft);
     }
 

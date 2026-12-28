@@ -60,6 +60,18 @@ public class AirlineController {
         return ResponseEntity.ok(airlineService.getAirlinesForDropdown());
     }
 
+    @GetMapping("/by-iata")
+    public ResponseEntity<List<AirlineResponse>> getAirlinesByIata(
+            @RequestParam("codes") List<String> codes) {
+        return ResponseEntity.ok(airlineService.getAirlinesByIataCodes(codes));
+    }
+
+    @GetMapping("/by-alliance")
+    public ResponseEntity<List<AirlineResponse>> getAirlinesByAlliance(
+            @RequestParam("alliance") String alliance) {
+        return ResponseEntity.ok(airlineService.getAirlinesByAlliance(alliance));
+    }
+
     @PutMapping
     public ResponseEntity<AirlineResponse> updateAirline(
             @Valid @RequestBody AirlineRequest request,
